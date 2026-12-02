@@ -1,0 +1,9 @@
+[project]
+name = "sistema-gestao-eventos"
+version = "1.0.0"
+description = "Sistema de Gestão de Evento Acadêmico - POO IFRN"
+requires-python = ">=3.8"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.backends._legacy:_Backend"
