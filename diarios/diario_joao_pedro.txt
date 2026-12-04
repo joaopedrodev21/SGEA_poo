@@ -1,0 +1,29 @@
+# Diário de uso de IA no Projeto Final POO 
+
+04/12/2026 
+
+-Ferramenta e Modelo utilizado: Github - Copylot 
+
+-Prompt: Verifique as classes atuais do arquivo partipante.py faça os testes para conferir se está tudo certo. 
+OBS: Não altere o código, apenas avalie. 
+
+-Resposta do modelo:
+A avaliação foi concluída sem alterações no código.
+
+Testes realizados
+
+Compilação do pacote: passou.
+Criação dos objetos: Certificado, CertificadoTrabalho, CertificadoParticipacao e CertificadoAvaliacao: passou.
+Instanciação de Papel e Participante: falhou por métodos abstratos.
+
+Problemas encontrados:
+
+Papel.emitir_certificado não possui parâmetro self.
+Participante não implementa emitir_certificado, portanto não pode ser instanciado.
+
+- O que eu compreendi e corrigi:
+
+Correção dos métodos que faltavam o self;
+Adição do método emitir_certificado na classe Participante;
+
+
