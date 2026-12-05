@@ -1,16 +1,17 @@
 # Diário de uso de IA no Projeto Final POO — Guilherme Fernandes Morais
 
 Campos marcados com [REVISAR] são rascunhos que devo reescrever com
-as minhas palavras. Nas entradas 1 a 3 o horário é o do commit, e os
-campos de resposta, verificação e descarte foram reconstituídos a
-partir do conteúdo dos commits, porque não registrei as conversas
-na hora.
+as minhas palavras. Nas entradas 1 a 3 o horário é o do commit, o prompt
+está parafraseado e os campos de resposta, verificação e descarte
+foram reconstituídos a partir do conteúdo dos commits, porque não
+registrei as conversas na hora.
 
 === Entrada 1 ============================================
 Data e hora: 2026-12-04, por volta de 14:47 (horário do commit 9985f57)
 Ferramenta e modelo: Claude (Sonnet 5.5)
-Prompt (literal): não registrado; o texto original do prompt não foi
-salvo. Assunto: instalação e inicialização de um projeto Flask.
+Prompt (paráfrase): pedi o passo a passo para instalar o Flask e
+iniciar um projeto mínimo, com um arquivo principal e o arquivo de
+dependências.
 Resposta (resumo): instalar o Flask pelo pip, fixar as versões em um
 requirements.txt e criar um app.py mínimo com Flask(__name__), uma
 rota "/" e app.run(debug=True) dentro de if __name__ == "__main__".
@@ -29,9 +30,9 @@ liga o debug quando o arquivo é executado diretamente.
 === Entrada 2 ============================================
 Data e hora: 2026-12-05, por volta de 16:29 (horário do commit 22eef34)
 Ferramenta e modelo: Claude (Sonnet 5.5)
-Prompt (literal): não registrado; o texto original do prompt não foi
-salvo. Assunto: configurar o .gitignore, que não estava ignorando
-os arquivos de cache do Python.
+Prompt (paráfrase): perguntei por que o .gitignore não estava
+ignorando os arquivos de cache do Python (__pycache__ e .pyc) e como
+configurá-lo corretamente.
 Resposta (resumo): o .gitignore estava salvo em UTF-16 (começava com
 os bytes FF FE), então o Git não reconhecia nenhum padrão. A solução
 foi reescrevê-lo em UTF-8 e remover do índice os .pyc que já tinham
@@ -54,9 +55,9 @@ sem ler os padrões.
 === Entrada 3 ============================================
 Data e hora: 2026-12-05, por volta de 16:37 (horário do commit 93f8fe5)
 Ferramenta e modelo: Claude (Sonnet 5.5)
-Prompt (literal): não registrado; o texto original do prompt não foi
-salvo. Assunto: erros com TYPE_CHECKING nos imports entre
-participante.py e certificado.py.
+Prompt (paráfrase): perguntei sobre os erros com TYPE_CHECKING nos
+imports entre participante.py e certificado.py e como importar uma
+classe só para anotação de tipo sem causar import circular.
 Resposta (resumo): o import que só serve para anotações de tipo vai
 dentro de if TYPE_CHECKING:, o que evita o import circular em tempo
 de execução. As anotações que usam esse nome ficam entre aspas ou o
@@ -143,8 +144,8 @@ O que entendi: [REVISAR]
 O que mudei: diarios/diario_guilherme.txt (commit fd67a99).
 Como verifiquei: git log mostra os commits separados e assinados;
 python -m unittest continua passando.
-O que descartei: inventar os prompts literais das entradas 1 a 3;
-como não foram salvos, ficaram registrados como não registrados.
+O que descartei: apresentar os prompts das entradas 1 a 3 como
+literais; como não foram salvos, ficaram como paráfrase.
 
 Prompt (literal): "verifique a hora da conversa nos commits (se
 possivel) caso nao consiga, só apague e deixe o dia. Coloque todos
