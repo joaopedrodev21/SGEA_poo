@@ -62,7 +62,7 @@ class Participante:
 
     def adicionar_certificado(self, certificado: Certificado) -> None:
         if certificado.participante is not self:
-            raise ValueError("Certificate belongs to another participant")
+            raise ValueError("O certificado pertence a outro participante")
         if certificado not in self.__certificados:
             self.__certificados.append(certificado)
 
