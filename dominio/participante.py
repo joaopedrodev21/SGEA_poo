@@ -1,15 +1,15 @@
+from __future__ import annotations
 from abc import ABC, abstractmethod
-from typing import List, TYPE_CHECKING
 from .certificado import Certificado
 
-# Classes abstratas 
+# Classes abstratas
 class Papel(ABC):
     @abstractmethod
     def obter_tipo_participacao(self) -> str:
         pass
 
     @abstractmethod
-    def emitir_certificados(self) -> List[Certificado]:
+    def emitir_certificados(self) -> list[Certificado]:
         pass
 
 class Participante:
@@ -17,9 +17,9 @@ class Participante:
         self.__id = id
         self.__nome = nome
         self.__email = email
-        self.__cpf = cpf 
-        self.__papeis: List[Papel] = [papel]
-        self.__certificados: List[Certificado] = []     
+        self.__cpf = cpf
+        self.__papeis: list[Papel] = [papel]
+        self.__certificados: list[Certificado] = []
 
     # Propriedades de leitura
     @property
@@ -39,11 +39,11 @@ class Participante:
         return self.__cpf
 
     @property
-    def papeis(self) -> List[Papel]:
+    def papeis(self) -> list[Papel]:
         return list(self.__papeis)
 
     @property
-    def certificados(self) -> List[Certificado]:
+    def certificados(self) -> list[Certificado]:
         return list(self.__certificados)
 
     def adicionar_papel(self, papel: Papel) -> None:
@@ -66,7 +66,7 @@ class Participante:
         if certificado not in self.__certificados:
             self.__certificados.append(certificado)
 
-    def emitir_certificados(self) -> List[Certificado]:
+    def emitir_certificados(self) -> list[Certificado]:
         for papel in self.__papeis:
             for certificado in papel.emitir_certificados():
                 self.adicionar_certificado(certificado)
