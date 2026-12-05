@@ -3,7 +3,10 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .partipante import Participante
+    from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .participante import Participante
 
 
 class Certificado(ABC):
@@ -13,6 +16,7 @@ class Certificado(ABC):
         self.__codigo_validacao = codigo_validacao
         self.__data_emissao = data_emissao
         self.__participante = participante
+        participante.adicionar_certificado(self)
 
     # Propriedades de leitura
     @property
@@ -107,4 +111,4 @@ class CertificadoAvaliacao(Certificado):
             f"Trabalho avaliado: {self.__titulo_trabalho_avaliado}\n"
             f"Código de validação: {self.codigo_validacao}\n"
             f"Data de emissão: {self.data_emissao:%d/%m/%Y %H:%M}"
-        ) 
+        )

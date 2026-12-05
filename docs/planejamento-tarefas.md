@@ -8,7 +8,7 @@ As tarefas estão divididas por responsabilidade. As classes devem manter os nom
 
 **Responsabilidade: `Participante` e certificados**
 
-- [ ] Completar `Participante` em `dominio/partipante.py`, mantendo a associação com `Papel` por composição/coleção, sem herdar de `Papel`.
+- [ ] Completar `Participante` em `dominio/participante.py`, mantendo a associação com `Papel` por composição/coleção, sem herdar de `Papel`.
 - [ ] Implementar `adicionar_papel` e `emitir_certificados`, alinhando as assinaturas com o contrato de `Papel` definido por Nicolas.
 - [ ] Aplicar a restrição do diagrama: um participante não pode ter dois papéis do mesmo tipo.
 - [ ] Alinhar os tipos dos atributos de `Participante` com o diagrama, incluindo `cpf: str`.
