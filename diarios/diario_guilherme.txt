@@ -1,46 +1,69 @@
 # Diário de uso de IA no Projeto Final POO — Guilherme Fernandes Morais
 
-Campos marcados com [PREENCHER] eu ainda preciso completar a partir
-do histórico das conversas. Campos marcados com [REVISAR] são
-rascunhos que devo reescrever com as minhas palavras.
+Campos marcados com [REVISAR] são rascunhos que devo reescrever com
+as minhas palavras. Nas entradas 1 a 3 o horário é o do commit, e os
+campos de resposta, verificação e descarte foram reconstituídos a
+partir do conteúdo dos commits, porque não registrei as conversas
+na hora.
 
 === Entrada 1 ============================================
-Data e hora: 2026-12-04, [PREENCHER: hora da conversa]
-Ferramenta e modelo: [PREENCHER]
-Prompt (literal): "[PREENCHER: colar o prompt sobre instalação e
-inicialização do Flask]"
-Resposta (resumo): [PREENCHER]
+Data e hora: 2026-12-04, por volta de 14:47 (horário do commit 9985f57)
+Ferramenta e modelo: Claude (Sonnet 5.5)
+Prompt (literal): não registrado; o texto original do prompt não foi
+salvo. Assunto: instalação e inicialização de um projeto Flask.
+Resposta (resumo): instalar o Flask pelo pip, fixar as versões em um
+requirements.txt e criar um app.py mínimo com Flask(__name__), uma
+rota "/" e app.run(debug=True) dentro de if __name__ == "__main__".
 O que entendi: [REVISAR] o Flask é instalado pelo pip e fixado no
 requirements.txt; uma aplicação mínima cria Flask(__name__), registra
 uma rota com @app.route e sobe o servidor com app.run().
 O que mudei: criei app.py e requirements.txt (Flask==3.1.3,
 python-dotenv==1.0.1) (commit 9985f57).
-Como verifiquei: [PREENCHER: ex.: pip install -r requirements.txt,
-python app.py e abrir http://127.0.0.1:5000]
-O que descartei: [PREENCHER]
+Como verifiquei: em 2026-12-05, ao preencher este diário, instalei
+as dependências do requirements.txt em um ambiente temporário e fiz
+uma requisição GET "/" pelo app.test_client(): status 200, resposta
+"Olá, Flask!".
+O que descartei: modo debug fora do bloco __main__; o servidor só
+liga o debug quando o arquivo é executado diretamente.
 
 === Entrada 2 ============================================
-Data e hora: 2026-12-05, [PREENCHER: hora da conversa, antes das 16:29]
-Ferramenta e modelo: [PREENCHER]
-Prompt (literal): "[PREENCHER: colar o prompt sobre o .gitignore]"
-Resposta (resumo): [PREENCHER]
+Data e hora: 2026-12-05, por volta de 16:29 (horário do commit 22eef34)
+Ferramenta e modelo: Claude (Sonnet 5.5)
+Prompt (literal): não registrado; o texto original do prompt não foi
+salvo. Assunto: configurar o .gitignore, que não estava ignorando
+os arquivos de cache do Python.
+Resposta (resumo): o .gitignore estava salvo em UTF-16 (começava com
+os bytes FF FE), então o Git não reconhecia nenhum padrão. A solução
+foi reescrevê-lo em UTF-8 e remover do índice os .pyc que já tinham
+sido versionados.
 O que entendi: [REVISAR] o .gitignore estava salvo em UTF-16, por
 isso o Git não lia nenhum padrão e os arquivos .pyc em __pycache__
 foram versionados. Ignorar o arquivo não basta para o que já está
 rastreado: é preciso removê-lo do índice com git rm --cached.
 O que mudei: reescrevi o .gitignore em UTF-8 com __pycache__/,
-*.py[cod], .venv/ e .env, e tirei os .pyc do repositório
-(commit 22eef34).
-Como verifiquei: [PREENCHER: ex.: git status não lista mais
-__pycache__ depois de rodar os testes]
-O que descartei: [PREENCHER]
+*.py[cod], .venv/ e .env, e tirei os três .pyc de dominio/__pycache__
+do repositório (commit 22eef34).
+Como verifiquei: git check-ignore -v confirma que
+dominio/__pycache__/*.pyc, .venv/ e .env são ignorados pelas linhas
+1, 3 e 4 do .gitignore, e git ls-files não lista mais nenhum
+arquivo de __pycache__.
+O que descartei: manter o .gitignore original apenas acrescentando
+linhas; enquanto o arquivo continuasse em UTF-16, o Git seguiria
+sem ler os padrões.
 
 === Entrada 3 ============================================
-Data e hora: 2026-12-05, [PREENCHER: hora da conversa, antes das 16:37]
-Ferramenta e modelo: [PREENCHER]
-Prompt (literal): "[PREENCHER: colar o prompt sobre o erro de
-TYPE_CHECKING]"
-Resposta (resumo): [PREENCHER]
+Data e hora: 2026-12-05, por volta de 16:37 (horário do commit 93f8fe5)
+Ferramenta e modelo: Claude (Sonnet 5.5)
+Prompt (literal): não registrado; o texto original do prompt não foi
+salvo. Assunto: erros com TYPE_CHECKING nos imports entre
+participante.py e certificado.py.
+Resposta (resumo): o import que só serve para anotações de tipo vai
+dentro de if TYPE_CHECKING:, o que evita o import circular em tempo
+de execução. As anotações que usam esse nome ficam entre aspas ou o
+módulo usa from __future__ import annotations. O certificado.py
+tinha um if TYPE_CHECKING: que importava o próprio TYPE_CHECKING,
+o que era redundante, e typing.List pode ser trocado pelo list
+nativo.
 O que entendi: [REVISAR] TYPE_CHECKING só é True para o verificador
 de tipos, então o import dentro do if não roda em tempo de execução
 e evita import circular entre participante.py e certificado.py. Por
@@ -50,13 +73,17 @@ do próprio if TYPE_CHECKING era redundante.
 O que mudei: removi o import duplicado em dominio/certificado.py e,
 em dominio/participante.py, troquei typing.List por list e adicionei
 from __future__ import annotations (commit 93f8fe5).
-Como verifiquei: [PREENCHER: ex.: python -m unittest passando]
-O que descartei: [PREENCHER]
+Como verifiquei: os módulos dominio.participante e
+dominio.certificado são importados sem erro de import circular, e
+python -m unittest passa.
+O que descartei: continuar usando typing.List e manter o import de
+TYPE_CHECKING em participante.py; com o list nativo e as anotações
+adiadas, nenhum dos dois era mais necessário.
 
 === Entrada 4 ============================================
-Data e hora: 2026-12-05, [PREENCHER: hora de início] a 18:10
+Data e hora: 2026-12-05, por volta de 18:08 (horário dos commits)
 Ferramenta e modelo: Claude Code (Opus 5.5), mesma sessão para os
-três prompts abaixo
+dois prompts abaixo
 Prompt (literal): "Verifique todos os arquivos e o uml junto com a
 minha parte no arquivo de planejamneto-tarefas.md e quero que me
 indique melhorias de escrita do codigo para as boas praticas e
@@ -101,15 +128,37 @@ dependem das classes que o Nicolas vai criar. Também não adicionei
 um método público esta_inscrito: ele não está no UML, então a
 verificação ficou dentro de inscrever.
 
+=== Entrada 5 ============================================
+Data e hora: 2026-12-05, por volta de 18:09 a 18:20 (horário dos
+commits do diário)
+Ferramenta e modelo: Claude Code (Opus 5.5), mesma sessão da entrada 4
 Prompt (literal): "faça os commits separados por assunto e preencha
 o @diarios/diario_guilherme.txt que é um diario de uso de IA que fiz
 a pesquisa de instalação e inicialização do flask e sobre erros de
 TYPE_CHECKING e configurar o .gitignore nesse modelo:"
-Resposta (resumo): separou as mudanças em nove commits por assunto
-e criou este diário, preenchendo os dados que aparecem no histórico
-do Git e marcando o que só eu posso completar.
+Resposta (resumo): separou as mudanças da entrada 4 em nove commits
+por assunto e criou este diário, preenchendo os dados que aparecem
+no histórico do Git.
 O que entendi: [REVISAR]
-O que mudei: diarios/diario_guilherme.txt (commit deste diário).
+O que mudei: diarios/diario_guilherme.txt (commit fd67a99).
 Como verifiquei: git log mostra os commits separados e assinados;
 python -m unittest continua passando.
-O que descartei: [PREENCHER]
+O que descartei: inventar os prompts literais das entradas 1 a 3;
+como não foram salvos, ficaram registrados como não registrados.
+
+Prompt (literal): "verifique a hora da conversa nos commits (se
+possivel) caso nao consiga, só apague e deixe o dia. Coloque todos
+como modelo Claude Sonnet 5.5. Add o preenchimento desse diario com
+opus 5.5. Quero que preencha os campos "PREENCHER" pois nao lembro
+agora. Olhe o conteudo dos commits para isso."
+Resposta (resumo): usou o horário dos commits nas entradas 1 a 3 e
+reconstituiu resposta, verificação e descarte a partir do conteúdo
+de cada commit. Também refez as verificações: GET "/" no Flask,
+git check-ignore no .gitignore e os testes.
+O que entendi: [REVISAR]
+O que mudei: diarios/diario_guilherme.txt (commit desta revisão
+do diário).
+Como verifiquei: GET "/" retornou 200 "Olá, Flask!";
+git check-ignore -v confirmou os padrões do .gitignore;
+python -m unittest passou.
+O que descartei: nada.
