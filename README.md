@@ -1,43 +1,45 @@
-# Sistema de Gestão de Evento Acadêmico
+# Sistema de GestÃ£o de Evento AcadÃªmico
 
 ## Disciplina
-**Programação Orientada a Objetos (POO)** — IFRN
+**ProgramaÃ§Ã£o Orientada a Objetos (POO)** â€” IFRN
 
 ## Integrantes do Grupo
-- João Pedro Barbosa da Silva
+- JoÃ£o Pedro Barbosa da Silva
 - Guilherme Fernandes Morais
 - Nicolas Fernandes Luiz
 
-## Descrição
-Sistema para gestão de eventos acadêmicos (conferências, simpósios), incluindo:
+## DescriÃ§Ã£o
+Sistema para gestÃ£o de eventos acadÃªmicos (conferÃªncias, simpÃ³sios), incluindo:
 - Cadastro de eventos e atividades (palestras, minicursos, oficinas)
-- Gestão de participantes (autores, ouvintes, avaliadores)
-- Submissão e avaliação de trabalhos acadêmicos
-- Controle de inscrições e emissão de certificados
-- Áreas temáticas e status de trabalhos
+- GestÃ£o de participantes (autores, ouvintes, avaliadores)
+- SubmissÃ£o e avaliaÃ§Ã£o de trabalhos acadÃªmicos
+- Controle de inscriÃ§Ãµes e emissÃ£o de certificados
+- Ãreas temÃ¡ticas e status de trabalhos
 
 ## Diagrama UML
-O diagrama de classes está em docs/uml/diagram.svg.
+O diagrama de classes estÃ¡ em `docs/uml/diagram-fixed.svg`.
 
 ## Estrutura de Pastas
-`
-app/              # Código-fonte das classes POO
-docs/             # Documentação do projeto
-docs/uml/         # Diagramas e proposta do projeto
-tests/            # Testes unitários (quando houver código)
-`
+```
+dominio/          # Classes do domÃ­nio (Python puro)
+tests/            # Testes unitÃ¡rios (unittest)
+docs/             # DocumentaÃ§Ã£o, proposta e planejamento
+docs/uml/         # Diagrama de classes
+app.py            # AplicaÃ§Ã£o web (Flask)
+```
 
 ## Tecnologias
-- Python 3.x
-- Apenas stdlib (nenhuma dependência externa necessária)
+- Python 3.9+
+- DomÃ­nio (`dominio/`) apenas com a biblioteca padrÃ£o
+- Flask para a camada web (`requirements.txt`)
 
 ## Como Executar
-1. Clone o repositório
-2. Execute python -m app/main (ou o ponto de entrada definido)
-3. Ou importe as classes diretamente para testes
+1. Clone o repositÃ³rio
+2. Instale as dependÃªncias: `pip install -r requirements.txt`
+3. Rode a aplicaÃ§Ã£o: `python app.py`
+4. Rode os testes: `python -m unittest`
 
-## Próximos Passos
+## PrÃ³ximos Passos
 - Implementar as classes definidas no diagrama UML
 - Desenvolver o sistema completo com menu interativo
-- Adicionar testes unitários
-- Gerar certificados e relatórios
+- Gerar certificados e relatÃ³rios

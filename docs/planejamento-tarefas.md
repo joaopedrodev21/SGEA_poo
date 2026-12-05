@@ -8,25 +8,25 @@ As tarefas estão divididas por responsabilidade. As classes devem manter os nom
 
 **Responsabilidade: `Participante` e certificados**
 
-- [ ] Completar `Participante` em `dominio/participante.py`, mantendo a associação com `Papel` por composição/coleção, sem herdar de `Papel`.
-- [ ] Implementar `adicionar_papel` e `emitir_certificados`, alinhando as assinaturas com o contrato de `Papel` definido por Nicolas.
-- [ ] Aplicar a restrição do diagrama: um participante não pode ter dois papéis do mesmo tipo.
-- [ ] Alinhar os tipos dos atributos de `Participante` com o diagrama, incluindo `cpf: str`.
-- [ ] Completar `Certificado` e suas subclasses em `dominio/certificado.py`: `CertificadoTrabalho`, `CertificadoParticipacao` e `CertificadoAvaliacao`.
-- [ ] Garantir que as subclasses inicializem os atributos comuns da classe base e implementem `gerar_texto`.
-- [ ] Manter a associação indicada no UML: cada certificado pertence a um participante; um participante pode receber vários certificados.
-- [ ] Criar testes para papéis duplicados, associação de certificados, inicialização dos certificados e texto gerado.
+- [x] Completar `Participante` em `dominio/participante.py`, mantendo a associação com `Papel` por composição/coleção, sem herdar de `Papel`.
+- [x] Implementar `adicionar_papel` e `emitir_certificados`, alinhando as assinaturas com o contrato de `Papel` definido por Nicolas.
+- [x] Aplicar a restrição do diagrama: um participante não pode ter dois papéis do mesmo tipo.
+- [x] Alinhar os tipos dos atributos de `Participante` com o diagrama, incluindo `cpf: str`.
+- [x] Completar `Certificado` e suas subclasses em `dominio/certificado.py`: `CertificadoTrabalho`, `CertificadoParticipacao` e `CertificadoAvaliacao`.
+- [x] Garantir que as subclasses inicializem os atributos comuns da classe base e implementem `gerar_texto`.
+- [x] Manter a associação indicada no UML: cada certificado pertence a um participante; um participante pode receber vários certificados.
+- [x] Criar testes para papéis duplicados, associação de certificados, inicialização dos certificados e texto gerado.
 
 ## Guilherme Fernandes Morais
 
 **Responsabilidade: eventos, atividades e inscrições**
 
-- [ ] Implementar `Evento`, incluindo `adicionar_atividade`, `receber_submissao` e `listar_atividades_disponiveis`.
-- [ ] Implementar a classe abstrata `Atividade` e as subclasses `Minicurso`, `Oficina` e `Palestra`.
-- [ ] Implementar inscrição em atividades, verificação de elegibilidade e cálculo de vagas disponíveis.
-- [ ] Implementar `Inscricao`, incluindo registro de presença e validação de frequência.
-- [ ] Aplicar as restrições do diagrama: não exceder `vagas_totais` e não permitir mais de uma inscrição por ouvinte na mesma atividade.
-- [ ] Criar testes para disponibilidade, lotação, elegibilidade, inscrição duplicada e frequência.
+- [x] Implementar `Evento`, incluindo `adicionar_atividade`, `receber_submissao` e `listar_atividades_disponiveis`.
+- [x] Implementar a classe abstrata `Atividade` e as subclasses `Minicurso`, `Oficina` e `Palestra`.
+- [ ] Implementar inscrição em atividades, verificação de elegibilidade e cálculo de vagas disponíveis. *(inscrição e vagas prontas; `verificar_elegibilidade` ainda é esqueleto e depende dos atributos de `Ouvinte`, a cargo de Nicolas)*
+- [x] Implementar `Inscricao`, incluindo registro de presença e validação de frequência.
+- [x] Aplicar as restrições do diagrama: não exceder `vagas_totais` e não permitir mais de uma inscrição por ouvinte na mesma atividade.
+- [ ] Criar testes para disponibilidade, lotação, elegibilidade, inscrição duplicada e frequência. *(falta apenas elegibilidade, junto com a regra acima)*
 
 ## Nicolas Fernandes Luiz
 

@@ -5,8 +5,8 @@ app = Flask(__name__)
 
 @app.route("/")
 def home():
-  return "Olá, Flask!"
+    return "Olá, Flask!"
+
 
 if __name__ == "__main__":
-  app.run(debug=True)
-
+    app.run(debug=True)

@@ -1,0 +1,146 @@
+# Diário de uso de IA no Projeto Final POO — Guilherme Fernandes Morais
+
+Campos marcados com [REVISAR] são rascunhos que devo reescrever com
+as minhas palavras. Nas entradas 1 a 3 o horário é o do commit, o prompt
+está parafraseado e os campos de resposta, verificação e descarte
+foram reconstituídos a partir do conteúdo dos commits, porque não
+registrei as conversas na hora.
+
+=== Entrada 1 ============================================
+Data e hora: 2026-12-04, por volta de 14:47 (horário do commit 9985f57)
+Ferramenta e modelo: Claude (Sonnet 5.5)
+Prompt (paráfrase): pedi o passo a passo para instalar o Flask e
+iniciar um projeto mínimo, com um arquivo principal e o arquivo de
+dependências.
+Resposta (resumo): instalar o Flask pelo pip, fixar as versões em um
+requirements.txt e criar um app.py mínimo com Flask(__name__), uma
+rota "/" e app.run(debug=True) dentro de if __name__ == "__main__".
+O que entendi: [REVISAR] o Flask é instalado pelo pip e fixado no
+requirements.txt; uma aplicação mínima cria Flask(__name__), registra
+uma rota com @app.route e sobe o servidor com app.run().
+O que mudei: criei app.py e requirements.txt (Flask==3.1.3,
+python-dotenv==1.0.1) (commit 9985f57).
+Como verifiquei: em 2026-12-05, ao preencher este diário, instalei
+as dependências do requirements.txt em um ambiente temporário e fiz
+uma requisição GET "/" pelo app.test_client(): status 200, resposta
+"Olá, Flask!".
+O que descartei: modo debug fora do bloco __main__; o servidor só
+liga o debug quando o arquivo é executado diretamente.
+
+=== Entrada 2 ============================================
+Data e hora: 2026-12-05, por volta de 16:29 (horário do commit 22eef34)
+Ferramenta e modelo: Claude (Sonnet 5.5)
+Prompt (paráfrase): perguntei por que o .gitignore não estava
+ignorando os arquivos de cache do Python (__pycache__ e .pyc) e como
+configurá-lo corretamente.
+Resposta (resumo): o .gitignore estava salvo em UTF-16 (começava com
+os bytes FF FE), então o Git não reconhecia nenhum padrão. A solução
+foi reescrevê-lo em UTF-8 e remover do índice os .pyc que já tinham
+sido versionados.
+O que entendi: [REVISAR] o .gitignore estava salvo em UTF-16, por
+isso o Git não lia nenhum padrão e os arquivos .pyc em __pycache__
+foram versionados. Ignorar o arquivo não basta para o que já está
+rastreado: é preciso removê-lo do índice com git rm --cached.
+O que mudei: reescrevi o .gitignore em UTF-8 com __pycache__/,
+*.py[cod], .venv/ e .env, e tirei os três .pyc de dominio/__pycache__
+do repositório (commit 22eef34).
+Como verifiquei: git check-ignore -v confirma que
+dominio/__pycache__/*.pyc, .venv/ e .env são ignorados pelas linhas
+1, 3 e 4 do .gitignore, e git ls-files não lista mais nenhum
+arquivo de __pycache__.
+O que descartei: manter o .gitignore original apenas acrescentando
+linhas; enquanto o arquivo continuasse em UTF-16, o Git seguiria
+sem ler os padrões.
+
+=== Entrada 3 ============================================
+Data e hora: 2026-12-05, por volta de 16:37 (horário do commit 93f8fe5)
+Ferramenta e modelo: Claude (Sonnet 5.5)
+Prompt (paráfrase): perguntei sobre os erros com TYPE_CHECKING nos
+imports entre participante.py e certificado.py e como importar uma
+classe só para anotação de tipo sem causar import circular.
+Resposta (resumo): o import que só serve para anotações de tipo vai
+dentro de if TYPE_CHECKING:, o que evita o import circular em tempo
+de execução. As anotações que usam esse nome ficam entre aspas ou o
+módulo usa from __future__ import annotations. O certificado.py
+tinha um if TYPE_CHECKING: que importava o próprio TYPE_CHECKING,
+o que era redundante, e typing.List pode ser trocado pelo list
+nativo.
+O que entendi: [REVISAR] TYPE_CHECKING só é True para o verificador
+de tipos, então o import dentro do if não roda em tempo de execução
+e evita import circular entre participante.py e certificado.py. Por
+isso a anotação precisa estar entre aspas ou o módulo precisa de
+from __future__ import annotations. Importar TYPE_CHECKING dentro
+do próprio if TYPE_CHECKING era redundante.
+O que mudei: removi o import duplicado em dominio/certificado.py e,
+em dominio/participante.py, troquei typing.List por list e adicionei
+from __future__ import annotations (commit 93f8fe5).
+Como verifiquei: os módulos dominio.participante e
+dominio.certificado são importados sem erro de import circular, e
+python -m unittest passa.
+O que descartei: continuar usando typing.List e manter o import de
+TYPE_CHECKING em participante.py; com o list nativo e as anotações
+adiadas, nenhum dos dois era mais necessário.
+
+=== Entrada 4 ============================================
+Data e hora: 2026-12-05, por volta de 18:08 (horário dos commits)
+Ferramenta e modelo: Claude Code (Opus 5.5), mesma sessão para os
+dois prompts abaixo
+Prompt (literal): "Verifique todos os arquivos e o uml junto com a
+minha parte no arquivo de planejamneto-tarefas.md e quero que me
+indique melhorias de escrita do codigo para as boas praticas e
+apresentação do código de POO"
+Resposta (resumo): revisão comparando o código com o UML. Apontou
+que Inscricao não guardava ouvinte e atividade, que faltavam
+propriedades de leitura em Atividade e Evento, que Evento não
+validava datas, que verificar_elegibilidade era só esqueleto,
+problemas de PEP 8, testes faltando para Evento e problemas gerais
+(README com codificação quebrada, pyproject.toml fora do lugar).
+O que entendi: [REVISAR]
+O que mudei: nenhuma mudança nesta etapa, só a revisão.
+Como verifiquei: rodei python -m unittest (15 testes passando).
+O que descartei: nada nesta etapa.
+
+Prompt (literal): "pode aplicar os itens 1a, 2 e 3,4 e 5 e os testes
+e então 6. Sobre as referencias e elegibilidade, Nicolas ainda fará
+a classe ouvinte e outros. confira apenas minha parte
+@docs/planejamento-tarefas.md"
+Resposta (resumo): aplicou as melhorias e escreveu os testes de
+Evento e das subclasses de Atividade. Corrigiu README, pyproject e
+app.py, traduziu os nomes dos testes do João e atualizou a minha
+seção do planejamento.
+O que entendi: [REVISAR] a Inscricao precisa referenciar as duas
+pontas da associação do UML, como o Certificado já faz com o
+participante. Atributos privados com __ precisam de @property,
+senão nem as subclasses conseguem lê-los. O construtor deve recusar
+estado inválido, como um evento que termina antes de começar.
+O que mudei (código aplicado pelo Claude Code a meu pedido):
+- dominio/inscricao.py (commit 4d1b5e2)
+- dominio/atividade.py e tests/test_atividade.py (commit 5532c27)
+- dominio/evento.py e tests/test_evento.py (commit c6c676a)
+- tests/test_participante.py (commit 3720c7f)
+- README.md (commit f87dff0)
+- pyproject.toml (commit efa8e2d)
+- app.py (commit bde275e)
+- docs/planejamento-tarefas.md (commit 30b9a30)
+Como verifiquei: python -m unittest, com 26 testes passando.
+O que descartei: não implementei a regra de verificar_elegibilidade
+nem ajustei os imports de Ouvinte e TrabalhoAcademico, porque
+dependem das classes que o Nicolas vai criar. Também não adicionei
+um método público esta_inscrito: ele não está no UML, então a
+verificação ficou dentro de inscrever.
+
+=== Entrada 5 ============================================
+Data e hora: 2026-12-05, por volta de 18:09 a 18:25 (horário dos
+commits do diário)
+Ferramenta e modelo: Claude Code (Opus 5.5), mesma sessão da entrada 4
+Prompt (paráfrase): pedi para preencher este diário de uso de IA.
+Resposta (resumo): preencheu as entradas usando o histórico e o
+conteúdo dos commits, com o horário de cada commit, e refez as
+verificações de cada entrada.
+O que entendi: [REVISAR]
+O que mudei: diarios/diario_guilherme.txt.
+Como verifiquei: GET "/" retornou 200 "Olá, Flask!";
+git check-ignore -v confirmou os padrões do .gitignore;
+python -m unittest passou.
+O que descartei: apresentar os prompts das entradas 1 a 3 como
+literais; como não foram salvos, ficaram como paráfrase.

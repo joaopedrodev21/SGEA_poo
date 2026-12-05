@@ -9,125 +9,125 @@ from dominio.certificado import (
 from dominio.participante import Papel, Participante
 
 
-class StubRole(Papel):
-    def __init__(self, kind, certificates=()):
-        self.kind = kind
-        self.certificates = list(certificates)
+class PapelFalso(Papel):
+    def __init__(self, tipo, certificados=()):
+        self.tipo = tipo
+        self.certificados = list(certificados)
 
     def obter_tipo_participacao(self):
-        return self.kind
+        return self.tipo
 
     def emitir_certificados(self):
-        return self.certificates
+        return self.certificados
 
 
-ISSUED_AT = datetime(2026, 12, 5, 14, 30)
+EMITIDO_EM = datetime(2026, 12, 5, 14, 30)
 
 
-def make_participant(name="Ana", role=None):
-    return Participante(1, name, "ana@example.com", "000", role or StubRole("Ouvinte"))
+def criar_participante(nome="Ana", papel=None):
+    return Participante(
+        1, nome, "ana@example.com", "000", papel or PapelFalso("Ouvinte")
+    )
 
 
-class RoleTest(unittest.TestCase):
-    def test_participant_starts_with_the_required_role(self):
-        role = StubRole("Autor")
+class PapelTest(unittest.TestCase):
+    def test_participante_comeca_com_o_papel_obrigatorio(self):
+        papel = PapelFalso("Autor")
 
-        self.assertEqual(make_participant(role=role).papeis, [role])
+        self.assertEqual(criar_participante(papel=papel).papeis, [papel])
 
-    def test_rejects_a_second_role_of_the_same_type(self):
-        participant = make_participant(role=StubRole("Autor"))
+    def test_recusa_segundo_papel_do_mesmo_tipo(self):
+        participante = criar_participante(papel=PapelFalso("Autor"))
 
         with self.assertRaises(ValueError):
-            participant.adicionar_papel(StubRole("Autor"))
+            participante.adicionar_papel(PapelFalso("Autor"))
 
-    def test_accepts_a_role_of_another_type(self):
-        participant = make_participant(role=StubRole("Autor"))
+    def test_aceita_papel_de_outro_tipo(self):
+        participante = criar_participante(papel=PapelFalso("Autor"))
 
-        participant.adicionar_papel(StubRole("Avaliador"))
+        participante.adicionar_papel(PapelFalso("Avaliador"))
 
-        self.assertEqual(len(participant.papeis), 2)
+        self.assertEqual(len(participante.papeis), 2)
 
 
-class CertificateTest(unittest.TestCase):
-    def test_subclasses_initialize_common_and_own_attributes(self):
-        participant = make_participant()
-        cases = [
+class CertificadoTest(unittest.TestCase):
+    def test_subclasses_inicializam_atributos_comuns_e_proprios(self):
+        participante = criar_participante()
+        casos = [
             (CertificadoTrabalho, "titulo_trabalho", "Paper"),
             (CertificadoParticipacao, "carga_horaria", 4),
             (CertificadoAvaliacao, "titulo_trabalho_avaliado", "Paper"),
         ]
 
-        for certificate_class, attribute, value in cases:
-            with self.subTest(certificate_class.__name__):
-                certificate = certificate_class("code", ISSUED_AT, participant, value)
+        for classe, atributo, valor in casos:
+            with self.subTest(classe.__name__):
+                certificado = classe("codigo", EMITIDO_EM, participante, valor)
 
-                self.assertEqual(certificate.codigo_validacao, "code")
-                self.assertEqual(certificate.data_emissao, ISSUED_AT)
-                self.assertIs(certificate.participante, participant)
-                self.assertEqual(getattr(certificate, attribute), value)
+                self.assertEqual(certificado.codigo_validacao, "codigo")
+                self.assertEqual(certificado.data_emissao, EMITIDO_EM)
+                self.assertIs(certificado.participante, participante)
+                self.assertEqual(getattr(certificado, atributo), valor)
 
-    def test_generated_text_contains_the_certificate_data(self):
-        participant = make_participant()
-        cases = [
+    def test_texto_gerado_contem_os_dados_do_certificado(self):
+        participante = criar_participante()
+        casos = [
             (CertificadoTrabalho, "Paper", "Trabalho: Paper"),
             (CertificadoParticipacao, 4, "Carga horária: 4h"),
             (CertificadoAvaliacao, "Paper", "Trabalho avaliado: Paper"),
         ]
 
-        for certificate_class, value, expected_line in cases:
-            with self.subTest(certificate_class.__name__):
-                text = certificate_class(
-                    "code", ISSUED_AT, participant, value
-                ).gerar_texto()
+        for classe, valor, linha_esperada in casos:
+            with self.subTest(classe.__name__):
+                texto = classe("codigo", EMITIDO_EM, participante, valor).gerar_texto()
 
-                self.assertIn("Ana", text)
-                self.assertIn(expected_line, text)
-                self.assertIn("code", text)
-                self.assertIn("05/12/2026 14:30", text)
+                self.assertIn("Ana", texto)
+                self.assertIn(linha_esperada, texto)
+                self.assertIn("codigo", texto)
+                self.assertIn("05/12/2026 14:30", texto)
 
-    def test_new_certificate_is_linked_to_its_participant(self):
-        participant = make_participant()
+    def test_novo_certificado_fica_ligado_ao_participante(self):
+        participante = criar_participante()
 
-        certificate = CertificadoParticipacao("code", ISSUED_AT, participant, 4)
+        certificado = CertificadoParticipacao("codigo", EMITIDO_EM, participante, 4)
 
-        self.assertEqual(participant.certificados, [certificate])
+        self.assertEqual(participante.certificados, [certificado])
 
-    def test_participant_can_receive_several_certificates(self):
-        participant = make_participant()
+    def test_participante_pode_receber_varios_certificados(self):
+        participante = criar_participante()
 
-        first = CertificadoParticipacao("first", ISSUED_AT, participant, 4)
-        second = CertificadoTrabalho("second", ISSUED_AT, participant, "Paper")
+        primeiro = CertificadoParticipacao("primeiro", EMITIDO_EM, participante, 4)
+        segundo = CertificadoTrabalho("segundo", EMITIDO_EM, participante, "Paper")
 
-        self.assertEqual(participant.certificados, [first, second])
+        self.assertEqual(participante.certificados, [primeiro, segundo])
 
-    def test_rejects_a_certificate_of_another_participant(self):
-        certificate = CertificadoParticipacao(
-            "code", ISSUED_AT, make_participant("Ana"), 4
+    def test_recusa_certificado_de_outro_participante(self):
+        certificado = CertificadoParticipacao(
+            "codigo", EMITIDO_EM, criar_participante("Ana"), 4
         )
-        other = make_participant("Bia")
+        outro = criar_participante("Bia")
 
         with self.assertRaises(ValueError):
-            other.adicionar_certificado(certificate)
-        self.assertEqual(other.certificados, [])
+            outro.adicionar_certificado(certificado)
+        self.assertEqual(outro.certificados, [])
 
-    def test_ignores_a_certificate_added_twice(self):
-        participant = make_participant()
-        certificate = CertificadoParticipacao("code", ISSUED_AT, participant, 4)
+    def test_ignora_certificado_adicionado_duas_vezes(self):
+        participante = criar_participante()
+        certificado = CertificadoParticipacao("codigo", EMITIDO_EM, participante, 4)
 
-        participant.adicionar_certificado(certificate)
+        participante.adicionar_certificado(certificado)
 
-        self.assertEqual(participant.certificados, [certificate])
+        self.assertEqual(participante.certificados, [certificado])
 
-    def test_issuing_collects_the_certificates_of_every_role_once(self):
-        role = StubRole("Autor")
-        participant = make_participant(role=role)
-        received = CertificadoParticipacao("received", ISSUED_AT, participant, 4)
-        from_role = CertificadoTrabalho("from-role", ISSUED_AT, participant, "Paper")
-        role.certificates = [from_role]
+    def test_emissao_reune_uma_vez_os_certificados_de_cada_papel(self):
+        papel = PapelFalso("Autor")
+        participante = criar_participante(papel=papel)
+        recebido = CertificadoParticipacao("recebido", EMITIDO_EM, participante, 4)
+        do_papel = CertificadoTrabalho("do-papel", EMITIDO_EM, participante, "Paper")
+        papel.certificados = [do_papel]
 
-        participant.emitir_certificados()
+        participante.emitir_certificados()
 
-        self.assertEqual(participant.emitir_certificados(), [received, from_role])
+        self.assertEqual(participante.emitir_certificados(), [recebido, do_papel])
 
 
 if __name__ == "__main__":
