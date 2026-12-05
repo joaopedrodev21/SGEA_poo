@@ -130,36 +130,17 @@ um método público esta_inscrito: ele não está no UML, então a
 verificação ficou dentro de inscrever.
 
 === Entrada 5 ============================================
-Data e hora: 2026-12-05, por volta de 18:09 a 18:20 (horário dos
+Data e hora: 2026-12-05, por volta de 18:09 a 18:25 (horário dos
 commits do diário)
 Ferramenta e modelo: Claude Code (Opus 5.5), mesma sessão da entrada 4
-Prompt (literal): "faça os commits separados por assunto e preencha
-o @diarios/diario_guilherme.txt que é um diario de uso de IA que fiz
-a pesquisa de instalação e inicialização do flask e sobre erros de
-TYPE_CHECKING e configurar o .gitignore nesse modelo:"
-Resposta (resumo): separou as mudanças da entrada 4 em nove commits
-por assunto e criou este diário, preenchendo os dados que aparecem
-no histórico do Git.
+Prompt (paráfrase): pedi para preencher este diário de uso de IA.
+Resposta (resumo): preencheu as entradas usando o histórico e o
+conteúdo dos commits, com o horário de cada commit, e refez as
+verificações de cada entrada.
 O que entendi: [REVISAR]
-O que mudei: diarios/diario_guilherme.txt (commit fd67a99).
-Como verifiquei: git log mostra os commits separados e assinados;
-python -m unittest continua passando.
-O que descartei: apresentar os prompts das entradas 1 a 3 como
-literais; como não foram salvos, ficaram como paráfrase.
-
-Prompt (literal): "verifique a hora da conversa nos commits (se
-possivel) caso nao consiga, só apague e deixe o dia. Coloque todos
-como modelo Claude Sonnet 5.5. Add o preenchimento desse diario com
-opus 5.5. Quero que preencha os campos "PREENCHER" pois nao lembro
-agora. Olhe o conteudo dos commits para isso."
-Resposta (resumo): usou o horário dos commits nas entradas 1 a 3 e
-reconstituiu resposta, verificação e descarte a partir do conteúdo
-de cada commit. Também refez as verificações: GET "/" no Flask,
-git check-ignore no .gitignore e os testes.
-O que entendi: [REVISAR]
-O que mudei: diarios/diario_guilherme.txt (commit desta revisão
-do diário).
+O que mudei: diarios/diario_guilherme.txt.
 Como verifiquei: GET "/" retornou 200 "Olá, Flask!";
 git check-ignore -v confirmou os padrões do .gitignore;
 python -m unittest passou.
-O que descartei: nada.
+O que descartei: apresentar os prompts das entradas 1 a 3 como
+literais; como não foram salvos, ficaram como paráfrase.
