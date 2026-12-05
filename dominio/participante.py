@@ -13,12 +13,12 @@ class Papel(ABC):
         pass
 
 class Participante:
-    def __init__(self, id: int, nome: str, email: str, cpf: str):
+    def __init__(self, id: int, nome: str, email: str, cpf: str, papel: Papel):
         self.__id = id
         self.__nome = nome
         self.__email = email
         self.__cpf = cpf 
-        self.__papeis: List[Papel] = []
+        self.__papeis: List[Papel] = [papel]
         self.__certificados: List[Certificado] = []     
 
     # Propriedades de leitura
