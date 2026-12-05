@@ -16,6 +16,7 @@ class Certificado(ABC):
         self.__codigo_validacao = codigo_validacao
         self.__data_emissao = data_emissao
         self.__participante = participante
+        participante.adicionar_certificado(self)
 
     # Propriedades de leitura
     @property

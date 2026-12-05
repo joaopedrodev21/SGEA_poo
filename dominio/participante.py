@@ -5,11 +5,11 @@ from .certificado import Certificado
 # Classes abstratas 
 class Papel(ABC):
     @abstractmethod
-    def obter_tipo_participacao(self): 
+    def obter_tipo_participacao(self) -> str:
         pass
 
     @abstractmethod
-    def emitir_certificados(self): 
+    def emitir_certificados(self) -> List[Certificado]:
         pass
 
 class Participante:
@@ -61,8 +61,13 @@ class Participante:
         self.__papeis.append(papel)
 
     def adicionar_certificado(self, certificado: Certificado) -> None:
-        self.__certificados.append(certificado)
+        if certificado.participante is not self:
+            raise ValueError("Certificate belongs to another participant")
+        if certificado not in self.__certificados:
+            self.__certificados.append(certificado)
 
     def emitir_certificados(self) -> List[Certificado]:
-        """Retorna os certificados recebidos por este participante."""
-        return list(self.__certificados)
+        for papel in self.__papeis:
+            for certificado in papel.emitir_certificados():
+                self.adicionar_certificado(certificado)
+        return self.certificados
