@@ -1,6 +1,8 @@
 from __future__ import annotations
 from abc import ABC, abstractmethod
 from .certificado import Certificado
+from .trabalho_academico import TrabalhoAcademico, AreaTematica
+from .evento import Evento
 
 # Classes abstratas
 class Papel(ABC):
@@ -70,4 +72,62 @@ class Participante:
         for papel in self.__papeis:
             for certificado in papel.emitir_certificados():
                 self.adicionar_certificado(certificado)
-        return self.certificados
+        return self.certificados   
+
+class Ouvinte(Papel):
+    def __init__(self, instituicao: str):
+        self.__instituicao = instituicao
+
+    @property
+    def instituicao(self) -> str:
+        return self.__instituicao
+
+    def obter_tipo_participacao(self):
+        return "Ouvinte"
+
+    def emitir_certificados(self):
+        return []
+
+class Avaliador(Papel):
+    def __init__(self, area_especialidade : AreaTematica, titulacao: str):
+        self.__area_especialidade = area_especialidade
+        self.__titulacao = titulacao
+
+    @property
+    def area_especialidade(self):
+        return self.__area_especialidade
+
+    @property
+    def titulacao(self):
+        return self.__titulacao
+
+    def avaliar_trabalho(self, trabalho: TrabalhoAcademico, nota: float, parecer: str):
+        if trabalho.avaliador is not self:
+            raise ValueError("Este avaliador não foi designado para o trabalho")
+
+        trabalho.registrar_avaliacao(nota, parecer)
+
+    def obter_tipo_participacao(self):
+        return "Avaliador"
+
+    def emitir_certificados(self):
+        return []
+
+class Autor(Papel):
+    def __init__(self, orcid: str):
+        self.__orcid = orcid
+
+    @property
+    def orcid(self):
+        return self.__orcid
+
+    def submeter_trabalho(self, evento: Evento, trabalho: TrabalhoAcademico):
+        evento.receber_submissao(trabalho)
+        trabalho.adicionar_autor(self)
+
+
+    def obter_tipo_participacao(self):
+        return "Autor"
+
+    def emitir_certificados(self):
+        return []
