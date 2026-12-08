@@ -63,6 +63,8 @@ class Atividade(ABC):
             raise ValueError("O ouvinte não é elegível para esta atividade")
         inscricao = Inscricao(ouvinte, self, datetime.now())
         self.__inscricoes.append(inscricao)
+        if hasattr(ouvinte, "registrar_inscricao"):
+            ouvinte.registrar_inscricao(inscricao)
         return inscricao
 
 
@@ -150,4 +152,6 @@ class Minicurso(Atividade):
         return self.__exige_notebook
 
     def verificar_elegibilidade(self, ouvinte: "Ouvinte") -> bool:
-        return True
+        if self.__exige_notebook and hasattr(ouvinte, "possui_notebook"):
+            return ouvinte.possui_notebook
+        return True 

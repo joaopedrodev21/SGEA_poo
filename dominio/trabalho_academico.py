@@ -1,5 +1,5 @@
 from enum import Enum
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 if TYPE_CHECKING:
     from .participante import Avaliador, Autor
@@ -18,7 +18,7 @@ class AreaTematica(Enum):
     BANCO_DE_DADOS = "Banco de dados"
 
 class TrabalhoAcademico:
-    def __init__(self, id: int, titulo: str, resumo: str, area_tematica : AreaTematica, status: StatusTrabalho, nota_final: float, parecer: str):
+    def __init__(self, id: int, titulo: str, resumo: str, area_tematica : AreaTematica, status: StatusTrabalho = StatusTrabalho.SUBMETIDO, nota_final: Optional[float] = None, parecer: str ="") -> None:
         self.__id = id
         self.__titulo = titulo
         self.__resumo = resumo
@@ -26,43 +26,43 @@ class TrabalhoAcademico:
         self.__status = status
         self.__nota_final = nota_final
         self.__parecer = parecer
-        self.__autores = []
-        self.__avaliador = None
+        self.__autores : list["Autor"] = []
+        self.__avaliador: Optional["Avaliador"] = None
 
     @property
-    def id(self):
+    def id(self) -> int:
         return self.__id
 
     @property
-    def titulo(self):
+    def titulo(self) -> str:
         return self.__titulo
 
     @property
-    def resumo(self):
+    def resumo(self) -> str:
         return self.__resumo
 
     @property
-    def area_tematica(self):
+    def area_tematica(self) -> AreaTematica:
         return self.__area_tematica
 
     @property
-    def status(self):
+    def status(self) -> StatusTrabalho:
         return self.__status
 
     @property
-    def nota_final(self):
+    def nota_final(self) -> Optional[float]:
         return self.__nota_final
 
     @property
-    def parecer(self):
+    def parecer(self) -> str:
         return self.__parecer
 
     @property
-    def autores(self):
+    def autores(self) -> list["Autor"]:
         return list(self.__autores)
 
     @property
-    def avaliador(self):
+    def avaliador(self) -> Optional["Avaliador"]:
         return self.__avaliador
 
     def adicionar_autor(self, autor: "Autor") -> None:
@@ -70,7 +70,7 @@ class TrabalhoAcademico:
             raise ValueError("O autor já está associado ao trabalho")
         self.__autores.append(autor)
 
-    def atribuir_avaliador(self, avaliador: "Avaliador"):
+    def atribuir_avaliador(self, avaliador: "Avaliador") -> None:
         if avaliador in self.__autores:
             raise ValueError("Um autor não pode avaliar o próprio trabalho")
 
@@ -80,7 +80,7 @@ class TrabalhoAcademico:
         self.__avaliador = avaliador
         self.__status = StatusTrabalho.EM_AVALIACAO
 
-    def registrar_avaliacao(self, nota: float, parecer: str):
+    def registrar_avaliacao(self, nota: float, parecer: str) -> None:
         if self.__avaliador is None:
             raise ValueError("O trabalho ainda não tem avaliador")
 
@@ -98,7 +98,7 @@ class TrabalhoAcademico:
             else StatusTrabalho.REPROVADO
         )
 
-    def esta_aprovado(self):
+    def esta_aprovado(self) -> bool:
         return self.__status is StatusTrabalho.APROVADO
 
 

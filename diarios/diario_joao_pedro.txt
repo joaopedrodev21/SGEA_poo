@@ -26,4 +26,31 @@ Participante não implementa emitir_certificado, portanto não pode ser instanci
 Correção dos métodos que faltavam o self;
 Adição do método emitir_certificado na classe Participante;
 
+08/12/2026
+
+- Ferramenta e Modelo utilizado: Cline - gemini-3.6-flash 
+
+- Prompt: Analise o diagrama UML e compare com as classes implementadas até o momento na pasta /dominio e 
+e verifique se há erros de implementação nos métodos e me informe o que preciso corrigir sem me entregar o código pronto.
+
+- Resposta (resumo): 
+## 2. Partes Que Faltam Finalizar
+
+1. __Implementação Real de `verificar_elegibilidade(ouvinte)` nas Subclasses de `Atividade`__:
+
+   - Em `Palestra`, `Oficina` e `Minicurso`, o método `verificar_elegibilidade` apenas retorna `True` incondicionalmente.
+   - *O que falta:* Implementar lógicas específicas por tipo de atividade (ex.: validar se o ouvinte cumpre os requisitos do `Minicurso` como ter notebook ou ser de determinado perfil, se aplicável).
+
+2. __Lógica Real em `emitir_certificados()` nos Papéis Concretos__:
+
+   - Em `Ouvinte`, `Autor` e `Avaliador` (`participante.py`), o método `emitir_certificados()` retorna uma lista vazia `[]`.
+   - *O que falta:* Integrar com as inscrições aprovadas / trabalhos apresentados / avaliações concluídas para de fato instanciar e retornar os certificados correspondentes (`CertificadoParticipacao`, `CertificadoTrabalho`, `CertificadoAvaliacao`).
+
+3. __Testes de Integração Ponta a Ponta__:
+
+   - Atualmente existem testes unitários isolados por módulo, mas faltam testes integrados simulando o ciclo completo: *Participante cria papel $\rightarrow$ Inscreve em Atividade $\rightarrow$ Registra Presença $\rightarrow$ Emite Certificado*.
+
+- O que compreendi: Algumas Subclasses precisavam ter seus métodos preenchidos e revisados para garantir que o fluxo do plano da UML possa seguir.
+A partir disso pude implementar as lógicas de negócio relacionadas as classes que usam o método verificar_elegibilidade().
+Preparar o ambiente de testes unitários contemplando o fluxo do participante até sua inscrição.
 
