@@ -28,6 +28,8 @@ Adição do método emitir_certificado na classe Participante;
 
 08/12/2026
 
+- Entrada 1:
+
 - Ferramenta e Modelo utilizado: Cline - gemini-3.6-flash 
 
 - Prompt: Analise o diagrama UML e compare com as classes implementadas até o momento na pasta /dominio e 
@@ -54,3 +56,37 @@ e verifique se há erros de implementação nos métodos e me informe o que prec
 A partir disso pude implementar as lógicas de negócio relacionadas as classes que usam o método verificar_elegibilidade().
 Preparar o ambiente de testes unitários contemplando o fluxo do participante até sua inscrição.
 
+Entrada 2:
+
+- Prompt: O projeto utilizará banco de dados SQLite para persistência dos dados, sendo assim quero que me oriente como posso implementar o SQLite neste projeto indicando a estrutura de pastas
+e arquivos de maneira que fiquem desacopladas de /dominio para não interferir na parte de POO com python do projeto
+
+- Resposta:
+
+### Camada de Banco de Dados (`persistencia/database.py`)
+
+Criar um módulo responsável por abrir a conexão com o `sqlite3` nativo e criar o esquema relacional:
+
+- __Tabelas necessárias__:
+
+  1. `evento`: Armazena os dados do evento (`nome`, `edicao`, datas e prazos).
+  2. `participante`: Armazena `id`, `nome`, `email`, `cpf`.
+  3. `papel`: Armazena o tipo de papel (`Ouvinte`, `Autor`, `Avaliador`), vínculo com o participante e dados específicos (`instituicao`, `orcid`, `titulacao`, `area_especialidade`).
+  4. `atividade`: Armazena palestras, minicursos e oficinas (`codigo`, `titulo`, `data_hora`, `carga_horaria`, `vagas_totais`, tipo e atributos específicos).
+  5. `inscricao`: Tabela associativa entre participante (ouvinte) e atividade, com status de presença.
+  6. `trabalho_academico`: Armazena `id`, `titulo`, `resumo`, `area_tematica`, `status`, `nota_final`, `parecer`, id do autor e id do avaliador.
+### Repositórios de Dados (`persistencia/repositorio.py`)
+
+Implementar o padrão __Repository__:
+
+- __Função prática__: É quem converte linhas SQL em instâncias reais das suas classes de domínio (`Evento`, `Participante`, `Palestra`, `TrabalhoAcademico`, etc.) e vice-versa.
+
+- __Exemplo de fluxo__:
+
+  1. O usuário se inscreve no site.
+  2. O repositório busca o objeto `Atividade` e o `Ouvinte` do banco.
+  3. O Flask executa `atividade.inscrever(ouvinte)`.
+  4. Se a validação da POO passar, o repositório salva o registro na tabela `inscricao`. Se falhar (ex.: sem vagas), o domínio levanta `ValueError` e o Flask exibe o erro na tela.
+
+- O que compreendi: Criei uma pasta chamada db que fica desacoplada de /dominio com os arquivos necessários para a conexão com o framework flask e para dados do projeto.
+Consegui a aprender como separar por responsabilidade cada módulo do projeto e como as regras de negócio implementadas pela parte de POO vão surtir efeito no banco de dados SQLite.
