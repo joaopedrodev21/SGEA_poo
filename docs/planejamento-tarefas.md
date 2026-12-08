@@ -32,12 +32,12 @@ As tarefas estão divididas por responsabilidade. As classes devem manter os nom
 
 **Responsabilidade: papéis, trabalhos acadêmicos e avaliação**
 
-- [ ] Completar a classe abstrata `Papel`, com `obter_tipo_participacao` e `emitir_certificados`.
-- [ ] Implementar `Ouvinte`, `Autor` e `Avaliador` como especializações de `Papel`, incluindo seus atributos e operações do diagrama.
-- [ ] Implementar `TrabalhoAcademico`, incluindo atribuição de avaliador, registro de avaliação e verificação de aprovação.
-- [ ] Implementar `AreaTematica` e `StatusTrabalho` com os valores definidos no diagrama.
-- [ ] Aplicar a restrição: um avaliador não pode avaliar um trabalho do qual seja autor.
-- [ ] Criar testes para tipos de participação, submissão, avaliação, mudança de status e restrição de autoria.
+- [x] Completar a classe abstrata `Papel`, com `obter_tipo_participacao` e `emitir_certificados`.
+- [x] Implementar `Ouvinte`, `Autor` e `Avaliador` como especializações de `Papel`, incluindo seus atributos e operações do diagrama.
+- [x] Implementar `TrabalhoAcademico`, incluindo atribuição de avaliador, registro de avaliação e verificação de aprovação.
+- [x] Implementar `AreaTematica` e `StatusTrabalho` com os valores definidos no diagrama.
+- [x] Aplicar a restrição: um avaliador não pode avaliar um trabalho do qual seja autor.
+- [x] Criar testes para tipos de participação, submissão, avaliação, mudança de status e restrição de autoria.
 
 ## Integração do grupo
 

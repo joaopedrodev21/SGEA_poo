@@ -1,0 +1,20 @@
+# Diário de uso de IA no Projeto Final POO — Nicolas Fernandes Luiz
+
+Data e Hora: 20:52 2026-12-06
+
+Prompt(literal): Me explique como funciona as classes enumeration em POO em Python e dê exemplos de como posso aplica-la no meu código
+
+Resposta(resumo): Representa um conjunto fechado de valores válidos. Exemplo de como aplica-la no código:
+
+from enum import enum
+
+class Cor(Enum):
+    VERMELHO = 1
+    VERDE = 2
+    AZUL = 3
+
+O que entendi: Que classes enumeration são necessarias quando precisamos de valores já definidos e entendi a forma como elas são implementadas em python através da biblioteca enum.
+
+O que mudei: Adicionei as classes StatusTrabalho e AreaTematica
+
+o que discartei: nada.
