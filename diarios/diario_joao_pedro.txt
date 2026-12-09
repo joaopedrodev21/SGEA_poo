@@ -90,3 +90,69 @@ Implementar o padrão __Repository__:
 
 - O que compreendi: Criei uma pasta chamada db que fica desacoplada de /dominio com os arquivos necessários para a conexão com o framework flask e para dados do projeto.
 Consegui a aprender como separar por responsabilidade cada módulo do projeto e como as regras de negócio implementadas pela parte de POO vão surtir efeito no banco de dados SQLite.
+
+09/12/2026
+
+- Entrada 1:
+
+- Ferramenta e modelo utilizado: Cline - nvidia/nemotron-3.5-super-vl:free
+
+- Prompt: Analise toda a estrutra de POO da pasta /dominio e me ajude na implementação do framework web Flask e na integração do banco SQLite.
+Também quero que me oriente na criação da base dos templates html para paginas web do projeto.
+
+- Resposta:
+
+## Passo a Passo para Implementar o Flask
+
+Agora que o __domínio POO__ e o __banco SQLite__ estão prontos, vamos implementar a interface web. Aqui está o plano passo a passo:
+
+### 📁 Estrutura de Diretórios
+
+```text
+POO_UML_projeto-final/
+├── web/                     # (Nova) Camada Flask
+│   ├── __init__.py          # Cria o Flask app e registra as rotas
+│   ├── routes.py            # Rotas HTTP (controladores)
+│   └── templates/           # Páginas HTML (Jinja2)
+│       ├── base.html        # Layout principal com navegação
+│       ├── index.html       # Home do evento
+│       ├── participantes.html
+│       ├── atividades.html
+│       └── certificados.html
+├── app.py                   # (Atualizar) Ponto de entrada
+└── requirements.txt         # (Atualizar) Adicionar flask e fpdf2
+```
+
+### 🪜 Passo 1: Atualizar Dependências
+
+__Arquivo:__ `requirements.txt`
+
+```text
+Flask>=3.0.0
+fpdf2>=2.8.0
+```
+
+Depois executar:
+
+```sh
+pip install -r requirements.txt
+```
+
+### 🪜 Passo 2: Configurar o Flask App
+
+__Arquivo:__ `web/__init__.py`
+
+```python
+from flask import Flask
+
+def criar_app() -> Flask:
+    app = Flask(__name__)
+    app.secret_key = "sgea-secret-key"
+
+    from .routes import web_bp
+    app.register_blueprint(web_bp)
+
+    return app
+```
+
+- O que compreendi: Aprendi a utilizar e integrar o Flask com a base de POO do projeto e como as classes e métodos se conectam neste framework

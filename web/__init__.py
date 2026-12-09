@@ -1,0 +1,10 @@
+from flask import Flask 
+
+def criar_app() -> Flask:
+    app = Flask(__name__)
+    app.secret_key = "sgea-secret-key"
+
+    from .routes import web_bp
+    app.register_blueprint(web_bp)
+
+    return app

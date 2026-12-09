@@ -1,11 +1,27 @@
 from datetime import date, datetime
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 from dominio.atividade import Atividade, Minicurso, Oficina, Palestra
+from dominio.certificado import (
+    Certificado,
+    CertificadoAvaliacao,
+    CertificadoParticipacao,
+    CertificadoTrabalho,
+)
 from dominio.evento import Evento
 from dominio.inscricao import Inscricao
-from dominio.participante import Autor, Avaliador, Ouvinte, Participante
-from dominio.trabalho_academico import AreaTematica, StatusTrabalho, TrabalhoAcademico
+from dominio.participante import (
+    Autor,
+    Avaliador,
+    Ouvinte,
+    Papel,
+    Participante,
+)
+from dominio.trabalho_academico import (
+    AreaTematica,
+    StatusTrabalho,
+    TrabalhoAcademico,
+)
 
 from .database import obter_conexao
 
@@ -23,7 +39,9 @@ class RepositorioSGEA:
             else obter_conexao()
         )
 
+    # =========================================================================
     # EVENTO
+    # =========================================================================
     def salvar_evento(self, evento: Evento) -> int:
         with self._conectar() as conn:
             cursor = conn.execute(
@@ -61,7 +79,16 @@ class RepositorioSGEA:
                 prazo_submissao=date.fromisoformat(linha["prazo_submissao"]),
             )
 
+    def obter_id_evento_por_edicao(self, edicao: str) -> Optional[int]:
+        with self._conectar() as conn:
+            linha = conn.execute(
+                "SELECT id FROM eventos WHERE edicao = ?", (edicao,)
+            ).fetchone()
+            return linha["id"] if linha else None
+
+    # =========================================================================
     # ATIVIDADES
+    # =========================================================================
     def salvar_atividade(self, atividade: Atividade, evento_id: int) -> None:
         tipo = atividade.__class__.__name__
         dados_extras = {
@@ -150,7 +177,28 @@ class RepositorioSGEA:
                 atividades.append(atv)
             return atividades
 
-    # PARTICIPANTE E INSCRIÇÃO
+    # =========================================================================
+    # PARTICIPANTE E PAPEIS
+    # =========================================================================
+    def _instanciar_papel_da_linha(self, linha) -> Optional[Papel]:
+        tipo = linha["tipo_papel"]
+        if tipo == "Ouvinte":
+            papel = Ouvinte(
+                instituicao=linha["instituicao"] or "",
+                possui_notebook=bool(linha["possui_notebook"]),
+            )
+        elif tipo == "Avaliador":
+            area_str = linha["area_especialidade"]
+            papel = Avaliador(
+                area_especialidade=AreaTematica[area_str] if area_str else AreaTematica.DESENVOLVIMENTO_WEB,
+                titulacao=linha["titulacao"] or "",
+            )
+        elif tipo == "Autor":
+            papel = Autor(orcid=linha["orcid"] or "")
+        else:
+            return None
+        return papel
+
     def salvar_participante(self, participante: Participante) -> None:
         with self._conectar() as conn:
             conn.execute(
@@ -166,7 +214,6 @@ class RepositorioSGEA:
                 ),
             )
 
-            # Salvar papéis
             for papel in participante.papeis:
                 tipo = papel.obter_tipo_participacao()
                 inst = getattr(papel, "instituicao", None)
@@ -200,6 +247,39 @@ class RepositorioSGEA:
                     ),
                 )
 
+    def obter_participante_por_id(self, participante_id: int) -> Optional[Participante]:
+        with self._conectar() as conn:
+            linha = conn.execute(
+                "SELECT * FROM participantes WHERE id = ?", (participante_id,)
+            ).fetchone()
+            if not linha:
+                return None
+
+            papeis: list[Papel] = []
+            papel_linhas = conn.execute(
+                "SELECT * FROM papeis WHERE participante_id = ?", (participante_id,)
+            ).fetchall()
+
+            for pl in papel_linhas:
+                papel = self._instanciar_papel_da_linha(pl)
+                if papel:
+                    papeis.append(papel)
+
+            if not papeis:
+                return None
+
+            participante = Participante(
+                id=linha["id"],
+                nome=linha["nome"],
+                email=linha["email"],
+                cpf=linha["cpf"],
+                papel=papeis[0],
+            )
+            for p in papeis[1:]:
+                participante.adicionar_papel(p)
+
+            return participante
+
     def salvar_inscricao(
         self, participante_id: int, atividade_codigo: int, presente: bool = False
     ) -> None:
@@ -219,9 +299,15 @@ class RepositorioSGEA:
                 ),
             )
 
+    # =========================================================================
     # TRABALHO ACADÊMICO
+    # =========================================================================
     def salvar_trabalho(
-        self, trabalho: TrabalhoAcademico, evento_id: int, autor_id: int
+        self,
+        trabalho: TrabalhoAcademico,
+        evento_id: int,
+        autor_id: int,
+        avaliador_id: Optional[int] = None,
     ) -> None:
         with self._conectar() as conn:
             conn.execute(
@@ -244,10 +330,9 @@ class RepositorioSGEA:
                     trabalho.status.value,
                     trabalho.nota_final,
                     trabalho.parecer,
-                    None,
+                    avaliador_id,
                 ),
             )
-            # Vincular autor
             conn.execute(
                 """
                 INSERT OR IGNORE INTO trabalho_autores (trabalho_id, autor_participante_id)
@@ -255,3 +340,111 @@ class RepositorioSGEA:
             """,
                 (trabalho.id, autor_id),
             )
+
+    def obter_trabalho_por_id(self, trabalho_id: int) -> Optional[TrabalhoAcademico]:
+        with self._conectar() as conn:
+            linha = conn.execute(
+                "SELECT * FROM trabalhos_academicos WHERE id = ?", (trabalho_id,)
+            ).fetchone()
+            if not linha:
+                return None
+            return TrabalhoAcademico(
+                id=linha["id"],
+                titulo=linha["titulo"],
+                resumo=linha["resumo"],
+                area_tematica=AreaTematica[linha["area_tematica"]],
+                status=StatusTrabalho[linha["status"]],
+                nota_final=linha["nota_final"],
+                parecer=linha["parecer"] or "",
+            )
+
+    def listar_trabalhos_pendentes(self) -> List[TrabalhoAcademico]:
+        """Retorna trabalhos com status SUBMETIDO (aguardando avaliação)."""
+        with self._conectar() as conn:
+            linhas = conn.execute(
+                "SELECT * FROM trabalhos_academicos WHERE status = ?",
+                (StatusTrabalho.SUBMETIDO.value,),
+            ).fetchall()
+            return [
+                TrabalhoAcademico(
+                    id=l["id"],
+                    titulo=l["titulo"],
+                    resumo=l["resumo"],
+                    area_tematica=AreaTematica[l["area_tematica"]],
+                    status=StatusTrabalho[l["status"]],
+                    nota_final=l["nota_final"],
+                    parecer=l["parecer"] or "",
+                )
+                for l in linhas
+            ]
+
+    # =========================================================================
+    # CERTIFICADO
+    # =========================================================================
+    def salvar_certificado(self, certificado: Certificado) -> None:
+        with self._conectar() as conn:
+            nome_classe = certificado.__class__.__name__
+            tipo = nome_classe.replace("Certificado", "")
+            carga = getattr(certificado, "carga_horaria", None)
+            titulo = (
+                getattr(certificado, "titulo_trabalho", None)
+                or getattr(certificado, "titulo_trabalho_avaliado", None)
+            )
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO certificados (
+                    codigo_validacao, participante_id, data_emissao, tipo_certificado,
+                    carga_horaria, titulo_trabalho, titulo_trabalho_avaliado
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+                (
+                    certificado.codigo_validacao,
+                    certificado.participante.id,
+                    certificado.data_emissao.isoformat(),
+                    tipo,
+                    carga,
+                    titulo,
+                    None,
+                ),
+            )
+
+    def obter_certificado_por_codigo(
+        self, codigo_validacao: str
+    ) -> Optional[Certificado]:
+        with self._conectar() as conn:
+            linha = conn.execute(
+                "SELECT * FROM certificados WHERE codigo_validacao = ?",
+                (codigo_validacao,),
+            ).fetchone()
+            if not linha:
+                return None
+
+            participante = self.obter_participante_por_id(linha["participante_id"])
+            if not participante:
+                return None
+
+            tipo = linha["tipo_certificado"]
+            data = datetime.fromisoformat(linha["data_emissao"])
+
+            if tipo == "Participacao":
+                return CertificadoParticipacao(
+                    codigo_validacao=linha["codigo_validacao"],
+                    data_emissao=data,
+                    participante=participante,
+                    carga_horaria=linha["carga_horaria"],
+                )
+            if tipo == "Trabalho":
+                return CertificadoTrabalho(
+                    codigo_validacao=linha["codigo_validacao"],
+                    data_emissao=data,
+                    participante=participante,
+                    titulo_trabalho=linha["titulo_trabalho"],
+                )
+            if tipo == "Avaliacao":
+                return CertificadoAvaliacao(
+                    codigo_validacao=linha["codigo_validacao"],
+                    data_emissao=data,
+                    participante=participante,
+                    titulo_trabalho_avaliado=linha["titulo_trabalho_avaliado"],
+                )
+            return None

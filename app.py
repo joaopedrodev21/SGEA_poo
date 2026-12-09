@@ -1,12 +1,6 @@
-from flask import Flask
+from web import criar_app
 
-app = Flask(__name__)
-
-
-@app.route("/")
-def home():
-    return "Olá, Flask!"
-
+app = criar_app()
 
 if __name__ == "__main__":
     app.run(debug=True)
