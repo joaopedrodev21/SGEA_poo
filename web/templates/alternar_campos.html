@@ -1,0 +1,12 @@
+<script>
+  document.querySelectorAll("select[data-alternar]").forEach((seletor) => {
+    const grupos = document.querySelectorAll(`[data-grupo="${seletor.id}"]`);
+    const mostrar = () => grupos.forEach((grupo) => {
+      const ativo = grupo.dataset.valor === seletor.value;
+      grupo.hidden = !ativo;
+      grupo.disabled = !ativo;
+    });
+    seletor.addEventListener("change", mostrar);
+    mostrar();
+  });
+</script>

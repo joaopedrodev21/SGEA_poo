@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block titulo %}Submeter trabalho{% endblock %}
+
+{% block conteudo %}
+  <h1>Submeter trabalho</h1>
+  <p class="lead">Só participantes com o papel de autor podem submeter trabalhos, e apenas até o fim do prazo de submissão.</p>
+
+  {% if eventos %}
+  <form class="formulario" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <p>Submetendo como <strong>{{ usuario.nome }}</strong>.</p>
+    <div class="campo">
+      <label for="edicao">Evento</label>
+      <select id="edicao" name="edicao" required>
+        {% for e in eventos %}
+          <option value="{{ e.edicao }}" {% if e.edicao == request.form.edicao %}selected{% endif %}>{{ e.nome }} {{ e.edicao }} (até {{ e.prazo_submissao|data }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="campo">
+      <label for="titulo">Título</label>
+      <input id="titulo" name="titulo" value="{{ request.form.titulo }}" required>
+    </div>
+    <div class="campo">
+      <label for="resumo">Resumo</label>
+      <textarea id="resumo" name="resumo" required>{{ request.form.resumo }}</textarea>
+    </div>
+    <div class="campo">
+      <label for="area_tematica">Área temática</label>
+      <select id="area_tematica" name="area_tematica" required>
+        {% for a in areas %}
+          <option value="{{ a.name }}" {% if a.name == request.form.area_tematica %}selected{% endif %}>{{ a.value }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="botao" type="submit">Submeter trabalho</button>
+  </form>
+  {% else %}
+    <p class="vazio">Nenhum evento está recebendo trabalhos agora. Os eventos aparecem aqui enquanto o prazo de submissão estiver aberto.</p>
+  {% endif %}
+{% endblock %}

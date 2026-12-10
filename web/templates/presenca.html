@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block titulo %}Lista de presença{% endblock %}
+
+{% block estilo %}
+<style>
+  .presencas { list-style: none; padding: 0; margin: 0; max-width: 44rem; }
+
+  .presenca {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: .5rem 1.5rem;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .presenca p { margin: 0; }
+  .presenca .detalhe { color: var(--tinta-suave); font-size: .9rem; }
+  .presenca label { font-weight: 700; }
+  .presenca .bloqueada { color: var(--tinta-suave); }
+  .presencas + .botao { margin-top: 1.5rem; }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{{ url_for('web.ver_evento', edicao=evento.edicao) }}">Voltar para {{ evento.nome }} {{ evento.edicao }}</a></p>
+  <h1>Lista de presença</h1>
+  <p class="lead">{{ atividade.titulo }}, em {{ atividade.data_hora|data('%d/%m/%Y às %H:%M') }}. Marque quem compareceu e salve: a presença dá direito ao certificado de participação de {{ atividade.carga_horaria }}h. Depois que o certificado é emitido, a presença não pode mais ser retirada.</p>
+
+  {% set inscricoes = atividade.inscricoes %}
+  {% if inscricoes %}
+    <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <ul class="presencas">
+      {% for inscricao in inscricoes %}
+        {% set pessoa = inscricao.ouvinte.participante %}
+        <li class="presenca">
+          <div>
+            <p><strong>{{ pessoa.nome }}</strong></p>
+            <p class="detalhe">{{ inscricao.ouvinte.instituicao }}</p>
+          </div>
+          {% if pessoa.id in com_certificado %}
+            <label class="opcao bloqueada" title="O certificado já foi emitido, então a presença não pode ser retirada">
+              <input type="checkbox" checked disabled>
+              Certificado emitido
+            </label>
+          {% else %}
+            <label class="opcao">
+              <input type="checkbox" name="presentes" value="{{ pessoa.id }}" {% if inscricao.presente %}checked{% endif %}>
+              Compareceu
+            </label>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+    <button class="botao" type="submit">Salvar presenças</button>
+    </form>
+  {% else %}
+    <p class="vazio">Ninguém se inscreveu nesta atividade ainda.</p>
+  {% endif %}
+{% endblock %}

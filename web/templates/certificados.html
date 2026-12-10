@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block titulo %}Minha participação{% endblock %}
+
+{% block estilo %}
+<style>
+  .historico, .certificados { list-style: none; padding: 0; margin: 0; max-width: 44rem; }
+
+  .historico li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: .25rem 1.5rem;
+    align-items: start;
+    padding: .9rem 0;
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .historico p { margin: 0; }
+  .historico .detalhe { color: var(--tinta-suave); font-size: .9rem; }
+
+  .parecer { grid-column: 1 / -1; color: var(--tinta-suave); font-style: italic; }
+
+  .certificados { display: grid; gap: 1rem; }
+
+  .certificado {
+    background: var(--branco);
+    border: 1px solid var(--linha);
+    border-top: 6px solid var(--tinta);
+    border-radius: var(--raio);
+    padding: 1.25rem 1.5rem;
+  }
+
+  .certificado pre {
+    font: inherit;
+    white-space: pre-wrap;
+    margin: 0 0 1rem;
+  }
+
+  .certificado pre::first-line { font-weight: 700; }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+  <h1>Minha participação</h1>
+  <p class="lead">Seu histórico no evento e os certificados que ele dá direito.</p>
+
+  {% if ouvinte %}
+    <h2>Minhas inscrições</h2>
+    {% set inscricoes = ouvinte.inscricoes %}
+    {% if inscricoes %}
+      <ul class="historico">
+        {% for i in inscricoes %}
+          <li>
+            <div>
+              <p><strong>{{ i.atividade.titulo }}</strong></p>
+              <p class="detalhe">{{ i.atividade.data_hora|data('%d/%m/%Y às %H:%M') }}, {{ i.atividade.carga_horaria }}h. Inscrição feita em {{ i.data_inscricao|data }}.</p>
+            </div>
+            {% if i.validar_frequencia() %}
+              <span class="situacao situacao-ok">Presença confirmada</span>
+            {% else %}
+              <span class="situacao">Aguardando presença</span>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="vazio">Você ainda não se inscreveu em nenhuma atividade. <a href="{{ url_for('web.index') }}">Ver eventos</a></p>
+    {% endif %}
+  {% endif %}
+
+  {% if autor %}
+    <h2>Meus trabalhos</h2>
+    {% set trabalhos = autor.trabalhos %}
+    {% if trabalhos %}
+      <ul class="historico">
+        {% for t in trabalhos %}
+          <li>
+            <div>
+              <p><strong>#{{ t.id }} {{ t.titulo }}</strong></p>
+              <p class="detalhe">{{ t.area_tematica.value }}{% if t.nota_final is not none %}, nota {{ '%.1f'|format(t.nota_final) }}{% endif %}</p>
+            </div>
+            <span class="situacao {% if t.esta_aprovado() %}situacao-ok{% elif t.status.name == 'REPROVADO' %}situacao-ruim{% endif %}">{{ t.status.value }}</span>
+            {% if t.parecer %}<p class="parecer">"{{ t.parecer }}"</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="vazio">Você ainda não submeteu trabalhos. <a href="{{ url_for('web.submeter_trabalho') }}">Submeter trabalho</a></p>
+    {% endif %}
+  {% endif %}
+
+  {% if avaliador %}
+    <h2>Trabalhos que avaliei</h2>
+    {% set avaliados = avaliador.trabalhos_avaliados %}
+    {% if avaliados %}
+      <ul class="historico">
+        {% for t in avaliados %}
+          <li>
+            <div>
+              <p><strong>#{{ t.id }} {{ t.titulo }}</strong></p>
+              <p class="detalhe">Nota {{ '%.1f'|format(t.nota_final) }}</p>
+            </div>
+            <span class="situacao {% if t.esta_aprovado() %}situacao-ok{% else %}situacao-ruim{% endif %}">{{ t.status.value }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="vazio">Você ainda não avaliou trabalhos. <a href="{{ url_for('web.avaliar_trabalho') }}">Avaliar trabalhos</a></p>
+    {% endif %}
+  {% endif %}
+
+  <h2>Certificados</h2>
+  {% if certificados %}
+    <ul class="certificados">
+      {% for c in certificados %}
+        <li class="certificado">
+          <pre>{{ c.gerar_texto() }}</pre>
+          <a class="botao" href="{{ url_for('web.baixar_certificado', codigo=c.codigo_validacao) }}">Baixar PDF</a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="vazio">Ainda não há certificados. Eles aparecem aqui quando um organizador confirma sua presença numa atividade, quando um trabalho seu é aprovado ou quando você conclui uma avaliação.</p>
+  {% endif %}
+{% endblock %}
