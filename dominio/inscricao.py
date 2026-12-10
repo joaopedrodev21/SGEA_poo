@@ -42,6 +42,10 @@ class Inscricao:
         """Marca que o ouvinte compareceu à atividade."""
         self.__presente = True
 
+    def cancelar_presenca(self) -> None:
+        """Desfaz a presença registrada por engano."""
+        self.__presente = False
+
     def validar_frequencia(self) -> bool:
         """Retorna se a frequência dá direito ao certificado de participação."""
         return self.__presente

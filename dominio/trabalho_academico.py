@@ -90,8 +90,18 @@ class TrabalhoAcademico:
             raise ValueError("O autor já está associado ao trabalho")
         self.__autores.append(autor)
 
+    def _e_autor(self, avaliador: "Avaliador") -> bool:
+        """Retorna se a pessoa por trás do avaliador é um dos autores."""
+        pessoa = avaliador.participante
+        return any(
+            autor is avaliador
+            or (pessoa is not None and autor.participante is not None and autor.participante.id == pessoa.id)
+            for autor in self.__autores
+        )
+
     def atribuir_avaliador(self, avaliador: "Avaliador") -> None:
-        if avaliador in self.__autores:
+        """Designa o avaliador e coloca o trabalho em avaliação; recusa autores do trabalho e um segundo avaliador."""
+        if self._e_autor(avaliador):
             raise ValueError("Um autor não pode avaliar o próprio trabalho")
 
         if self.__avaliador is not None:
@@ -114,8 +124,8 @@ class TrabalhoAcademico:
         self.__nota_final = nota
         self.__parecer = parecer
         self.__status = (
-            StatusTrabalho.APROVADO 
-            if nota >= 70 
+            StatusTrabalho.APROVADO
+            if nota >= 70
             else StatusTrabalho.REPROVADO
         )
 

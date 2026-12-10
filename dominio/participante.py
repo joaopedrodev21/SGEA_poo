@@ -1,6 +1,6 @@
 from __future__ import annotations
 from abc import ABC, abstractmethod
-from datetime import datetime
+from datetime import date, datetime
 from typing import TYPE_CHECKING, Optional
 
 from .certificado import(
@@ -9,9 +9,10 @@ from .certificado import(
     CertificadoParticipacao,
     CertificadoTrabalho,
 )
+from .evento import Evento
 from .trabalho_academico import TrabalhoAcademico, AreaTematica
 if TYPE_CHECKING:
-    from .evento import Evento
+    from .atividade import Atividade
     from .inscricao import Inscricao
 
 
@@ -21,6 +22,11 @@ class Papel(ABC):
     def __init__(self):
         """Cria o papel ainda sem participante vinculado."""
         self._participante: Optional[Participante] = None
+
+    @property
+    def participante(self) -> Optional[Participante]:
+        """Participante que exerce o papel."""
+        return self._participante
 
     def vincular_participante(self, participante: Participante) -> None:
         """Liga o papel ao participante que o exerce."""
@@ -79,10 +85,7 @@ class Participante:
         return list(self.__certificados)
 
     def adicionar_papel(self, papel: Papel) -> None:
-        """
-        Adiciona um papel ao participante.
-        Restrição do diagrama: um participante não pode ter dois papéis do mesmo tipo.
-        """
+        """Adiciona um papel; não é permitido ter dois papéis do mesmo tipo."""
         tipo_novo = papel.obter_tipo_participacao()
         for papel_existente in self.__papeis:
             if papel_existente.obter_tipo_participacao() == tipo_novo:
@@ -105,7 +108,8 @@ class Participante:
         for papel in self.__papeis:
             for certificado in papel.emitir_certificados():
                 self.adicionar_certificado(certificado)
-        return self.certificados   
+        return self.certificados
+
 
 class Ouvinte(Papel):
     """Papel de quem assiste e se inscreve nas atividades."""
@@ -191,7 +195,10 @@ class Avaliador(Papel):
             raise ValueError("Este avaliador não foi designado para o trabalho")
 
         trabalho.registrar_avaliacao(nota, parecer)
+        self.registrar_trabalho_avaliado(trabalho)
 
+    def registrar_trabalho_avaliado(self, trabalho: TrabalhoAcademico) -> None:
+        """Guarda um trabalho já avaliado; ignora se já estiver guardado."""
         if trabalho not in self.__trabalhos_avaliados:
             self.__trabalhos_avaliados.append(trabalho)
 
@@ -240,6 +247,12 @@ class Autor(Papel):
         """Submete o trabalho ao evento, dentro do prazo, e passa a ser seu autor."""
         evento.receber_submissao(trabalho)
         trabalho.adicionar_autor(self)
+        self.registrar_trabalho(trabalho)
+
+    def registrar_trabalho(self, trabalho: TrabalhoAcademico) -> None:
+        """Associa um trabalho já submetido a este autor; ignora se já estiver associado."""
+        if self not in trabalho.autores:
+            trabalho.adicionar_autor(self)
         if trabalho not in self.__trabalhos:
             self.__trabalhos.append(trabalho)
 
@@ -264,3 +277,38 @@ class Autor(Papel):
                 )
                 novos.append(cert)
         return novos
+
+
+class Organizador(Papel):
+    """Papel de quem cria eventos, monta a programação e confirma presenças."""
+
+    def criar_evento(
+        self,
+        nome: str,
+        edicao: str,
+        data_inicio: date,
+        data_fim: date,
+        prazo_submissao: date,
+    ) -> Evento:
+        """Cria um novo evento com as datas informadas."""
+        return Evento(nome, edicao, data_inicio, data_fim, prazo_submissao)
+
+    def adicionar_atividade(self, evento: Evento, atividade: Atividade) -> None:
+        """Inclui uma atividade na programação do evento."""
+        evento.adicionar_atividade(atividade)
+
+    def registrar_presenca(self, inscricao: Inscricao) -> None:
+        """Confirma a presença de um ouvinte inscrito em uma atividade."""
+        inscricao.registrar_presenca()
+
+    def cancelar_presenca(self, inscricao: Inscricao) -> None:
+        """Desfaz a presença de um ouvinte marcada por engano."""
+        inscricao.cancelar_presenca()
+
+    def obter_tipo_participacao(self):
+        """Retorna 'Organizador'."""
+        return "Organizador"
+
+    def emitir_certificados(self):
+        """O organizador não recebe certificados."""
+        return []

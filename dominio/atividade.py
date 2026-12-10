@@ -62,7 +62,12 @@ class Atividade(ABC):
         return self.__vagas_totais - len(self.__inscricoes)
 
     @abstractmethod
-    def verificar_elegibilidade(self, ouvinte: "Ouvinte") -> bool: ...
+    def obter_tipo(self) -> str:
+        """Retorna o nome do tipo de atividade, como 'Palestra' ou 'Oficina'."""
+
+    @abstractmethod
+    def verificar_elegibilidade(self, ouvinte: "Ouvinte") -> bool:
+        """Retorna se o ouvinte atende aos requisitos da atividade."""
 
     def inscrever(self, ouvinte: "Ouvinte") -> Inscricao:
         """Inscreve o ouvinte, respeitando duplicidade, vagas e elegibilidade."""
@@ -107,6 +112,10 @@ class Palestra(Atividade):
         """Local da palestra."""
         return self.__auditorio
 
+    def obter_tipo(self) -> str:
+        """Retorna 'Palestra'."""
+        return "Palestra"
+
     def verificar_elegibilidade(self, ouvinte: "Ouvinte") -> bool:
         """Qualquer ouvinte pode assistir a uma palestra."""
         return True
@@ -139,6 +148,10 @@ class Oficina(Atividade):
     def material_necessario(self) -> str:
         """Material que o ouvinte deve levar."""
         return self.__material_necessario
+
+    def obter_tipo(self) -> str:
+        """Retorna 'Oficina'."""
+        return "Oficina"
 
     def verificar_elegibilidade(self, ouvinte: "Ouvinte") -> bool:
         """Qualquer ouvinte pode participar de uma oficina."""
@@ -180,8 +193,12 @@ class Minicurso(Atividade):
         """Indica se o ouvinte precisa levar notebook."""
         return self.__exige_notebook
 
+    def obter_tipo(self) -> str:
+        """Retorna 'Minicurso'."""
+        return "Minicurso"
+
     def verificar_elegibilidade(self, ouvinte: "Ouvinte") -> bool:
         """Recusa ouvintes sem notebook quando o minicurso exige um."""
         if self.__exige_notebook and hasattr(ouvinte, "possui_notebook"):
             return ouvinte.possui_notebook
-        return True 
+        return True
