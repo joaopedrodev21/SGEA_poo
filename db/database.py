@@ -6,7 +6,7 @@ DB_PATH = Path(__file__).resolve().parent.parent / "sgea.db"
 
 
 def obter_conexao(caminho_db: Path = DB_PATH) -> sqlite3.Connection:
-    """Retorna uma conexão ativa com o banco SQLite com suporte a chaves estrangeiras e dicionários."""
+    """Abre uma conexão SQLite com chaves estrangeiras ativas e colunas acessíveis pelo nome."""
     conn = sqlite3.connect(caminho_db)
     conn.row_factory = sqlite3.Row  # Permite acessar colunas pelo nome: linha["titulo"]
     conn.execute("PRAGMA foreign_keys = ON;")  # Ativa integridade referencial
