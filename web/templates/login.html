@@ -4,22 +4,20 @@
 
 {% block conteudo %}
   <h1>Entrar</h1>
-  <p class="lead">Use o e-mail e o CPF do seu cadastro. Depois de entrar, o menu mostra o que o seu papel pode fazer no evento.</p>
+  <p class="lead">Use o e-mail e a senha do seu cadastro. Contas criadas antes da senha entram com o CPF no lugar dela. Depois de entrar, o menu mostra o que o seu papel pode fazer no evento.</p>
 
   <form class="formulario" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
     <div class="campo">
       <label for="email">E-mail</label>
       <input id="email" name="email" type="email" value="{{ request.form.email }}" autocomplete="email" required autofocus>
     </div>
     <div class="campo">
-      <label for="cpf">CPF</label>
-      <input id="cpf" name="cpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"
-             pattern="\d{3}\.\d{3}\.\d{3}-\d{2}" title="Digite os 11 números do CPF" required>
+      <label for="senha">Senha</label>
+      <input id="senha" name="senha" type="password" autocomplete="current-password" required>
     </div>
     <button class="botao" type="submit">Entrar</button>
   </form>
 
   <p>Ainda não tem cadastro? <a href="{{ url_for('web.cadastrar_participantes') }}">Cadastre-se</a></p>
-
-  {% include "mascara_cpf.html" %}
 {% endblock %}

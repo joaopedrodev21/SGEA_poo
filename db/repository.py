@@ -1,6 +1,9 @@
+import re
 import sqlite3
 from datetime import date, datetime
 from typing import List, Optional
+
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from dominio.atividade import Atividade, Minicurso, Oficina, Palestra
 from dominio.certificado import (
@@ -294,29 +297,47 @@ class RepositorioSGEA:
             return None
         return papel
 
-    def salvar_participante(self, participante: Participante) -> None:
+    def salvar_participante(self, participante: Participante, senha: Optional[str] = None) -> None:
         """Insere ou atualiza o participante e os seus papéis; recusa e-mail ou CPF já usados por outra pessoa."""
+        senha_hash = generate_password_hash(senha) if senha else None
         try:
             with self._conectar() as conn:
                 conn.execute(
                     """
-                    INSERT INTO participantes (id, nome, email, cpf)
-                    VALUES (?, ?, ?, ?)
+                    INSERT INTO participantes (id, nome, email, cpf, senha_hash)
+                    VALUES (?, ?, ?, ?, ?)
                     ON CONFLICT(id) DO UPDATE SET
                         nome=excluded.nome,
                         email=excluded.email,
-                        cpf=excluded.cpf
+                        cpf=excluded.cpf,
+                        senha_hash=COALESCE(excluded.senha_hash, participantes.senha_hash)
                 """,
                     (
                         participante.id,
                         participante.nome,
                         participante.email,
                         participante.cpf,
+                        senha_hash,
                     ),
                 )
                 self._salvar_papeis(conn, participante)
         except sqlite3.IntegrityError:
             raise ValueError("Já existe um participante com este e-mail ou CPF.") from None
+
+    def autenticar(self, email: str, senha: str) -> Optional[Participante]:
+        """Retorna o participante dono do e-mail se a senha conferir; contas antigas, sem senha, entram com o CPF."""
+        with self._conectar() as conn:
+            linha = conn.execute(
+                "SELECT id, cpf, senha_hash FROM participantes WHERE lower(email) = lower(?)",
+                (email.strip(),),
+            ).fetchone()
+        if not linha:
+            return None
+        if linha["senha_hash"]:
+            confere = check_password_hash(linha["senha_hash"], senha)
+        else:
+            confere = re.sub(r"\D", "", senha) == re.sub(r"\D", "", linha["cpf"])
+        return self.obter_participante_por_id(linha["id"]) if confere else None
 
     def _salvar_papeis(self, conn, participante: Participante) -> None:
         """Insere ou atualiza cada papel do participante."""

@@ -7,6 +7,7 @@
   <p class="lead">Depois de criar o evento, você vai para a página dele para adicionar as atividades da programação.</p>
 
   <form class="formulario" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
     <div class="campo">
       <label for="nome">Nome do evento</label>
       <input id="nome" name="nome" placeholder="Ex.: Semana de Computação" value="{{ request.form.nome }}" required>

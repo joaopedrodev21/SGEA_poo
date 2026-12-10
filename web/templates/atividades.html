@@ -37,6 +37,7 @@
             <p class="estado">Exige notebook</p>
           {% elif 'Ouvinte' in papeis_usuario %}
             <form method="post" action="{{ url_for('web.inscrever', edicao=evento.edicao, codigo=atv.codigo) }}">
+              <input type="hidden" name="csrf" value="{{ csrf_token }}">
               <button class="botao botao-claro" type="submit">Inscrever-se</button>
             </form>
           {% elif not usuario %}

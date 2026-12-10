@@ -32,7 +32,8 @@ def inicializar_banco(caminho_db: Path = DB_PATH) -> None:
             id INTEGER PRIMARY KEY,
             nome TEXT NOT NULL,
             email TEXT NOT NULL UNIQUE,
-            cpf TEXT NOT NULL UNIQUE
+            cpf TEXT NOT NULL UNIQUE,
+            senha_hash TEXT
         );
 
         -- 3. Tabela Papel (Herança com Discriminador)
@@ -116,3 +117,6 @@ def inicializar_banco(caminho_db: Path = DB_PATH) -> None:
             FOREIGN KEY (participante_id) REFERENCES participantes(id) ON DELETE CASCADE
         );
         """)
+        colunas = {linha["name"] for linha in conn.execute("PRAGMA table_info(participantes)")}
+        if "senha_hash" not in colunas:
+            conn.execute("ALTER TABLE participantes ADD COLUMN senha_hash TEXT")

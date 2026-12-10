@@ -4,10 +4,11 @@
 
 {% block conteudo %}
   <h1>Cadastrar participante</h1>
-  <p class="lead">Ouvintes se inscrevem nas atividades, autores submetem trabalhos, avaliadores dão notas aos trabalhos e organizadores criam eventos e montam a programação. Depois do cadastro, você entra com seu e-mail e CPF.</p>
+  <p class="lead">Ouvintes se inscrevem nas atividades, autores submetem trabalhos, avaliadores dão notas aos trabalhos e organizadores criam eventos e montam a programação. Depois do cadastro, você entra com seu e-mail e senha.</p>
 
   {% set papel_atual = request.form.papel or 'Ouvinte' %}
   <form class="formulario" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
     <div class="campo">
       <label for="nome">Nome completo</label>
       <input id="nome" name="nome" value="{{ request.form.nome }}" autocomplete="name" required>
@@ -21,6 +22,11 @@
       <input id="cpf" name="cpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"
              pattern="\d{3}\.\d{3}\.\d{3}-\d{2}" title="Digite os 11 números do CPF"
              value="{{ request.form.cpf }}" required>
+    </div>
+    <div class="campo">
+      <label for="senha">Senha</label>
+      <input id="senha" name="senha" type="password" minlength="6" autocomplete="new-password" aria-describedby="senha-ajuda" required>
+      <small id="senha-ajuda">Pelo menos 6 caracteres.</small>
     </div>
     <div class="campo">
       <label for="papel">Papel no evento</label>

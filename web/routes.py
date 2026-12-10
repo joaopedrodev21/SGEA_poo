@@ -2,7 +2,7 @@ from flask import Blueprint, abort, g, render_template, request, redirect, url_f
 from datetime import date, datetime
 from functools import wraps
 import io
-import re
+import secrets
 
 from fpdf import FPDF
 
@@ -102,23 +102,36 @@ def _papel(participante, tipo):
     )
 
 
-def _somente_digitos(texto):
-    """Remove tudo que não é dígito, para comparar CPFs com ou sem máscara."""
-    return re.sub(r"\D", "", texto or "")
-
-
 @web_bp.app_context_processor
 def _injetar_usuario():
-    """Disponibiliza o usuário logado e os seus papéis em todos os templates."""
+    """Disponibiliza o usuário logado, os seus papéis e o token CSRF em todos os templates."""
     usuario = _usuario_logado()
     papeis = [p.obter_tipo_participacao() for p in usuario.papeis] if usuario else []
-    return {"usuario": usuario, "papeis_usuario": papeis}
+    csrf = session.setdefault("csrf", secrets.token_hex(16))
+    return {"usuario": usuario, "papeis_usuario": papeis, "csrf_token": csrf}
+
+
+@web_bp.before_app_request
+def _verificar_csrf():
+    """Recusa todo POST que não traga o token CSRF da sessão."""
+    if request.method != "POST":
+        return
+    token = session.get("csrf")
+    if not token or not secrets.compare_digest(request.form.get("csrf", ""), token):
+        abort(400)
 
 
 @web_bp.app_template_filter("data")
 def _formatar_data(valor, formato="%d/%m/%Y"):
     """Formata datas no padrão brasileiro: {{ evento.data_inicio|data }}."""
     return valor.strftime(formato)
+
+
+@web_bp.app_errorhandler(400)
+def _requisicao_invalida(erro):
+    """Página de erro para formulários expirados ou inválidos."""
+    mensagem = "O formulário expirou ou é inválido. Volte, recarregue a página e tente de novo."
+    return render_template("erro.html", titulo="Requisição inválida", mensagem=mensagem), 400
 
 
 @web_bp.app_errorhandler(404)
@@ -291,23 +304,14 @@ def lista_presenca(usuario, edicao, codigo):
 
 @web_bp.route("/entrar", methods=["GET", "POST"])
 def login():
-    """Formulário de login com e-mail e CPF."""
+    """Formulário de login com e-mail e senha."""
     if request.method == "POST":
-        email = request.form.get("email", "").strip().lower()
-        cpf = _somente_digitos(request.form.get("cpf"))
-        usuario = next(
-            (
-                p
-                for p in repo.listar_participantes()
-                if p.email.lower() == email and _somente_digitos(p.cpf) == cpf
-            ),
-            None,
-        )
+        usuario = repo.autenticar(request.form.get("email", ""), request.form.get("senha", ""))
         if usuario:
             session["participante_id"] = usuario.id
             flash(f"Olá, {usuario.nome}!", "success")
             return redirect(url_for("web.index"))
-        flash("E-mail ou CPF incorretos. Confira os dados ou faça seu cadastro.", "danger")
+        flash("E-mail ou senha incorretos. Confira os dados ou faça seu cadastro.", "danger")
     return render_template("login.html")
 
 
@@ -342,6 +346,8 @@ def cadastrar_participantes():
     """Cadastro de participante; ao concluir, já entra na conta."""
     if request.method == "POST":
         try:
+            if len(request.form.get("senha", "")) < 6:
+                raise ValueError("A senha precisa ter pelo menos 6 caracteres.")
             participante = Participante(
                 id=repo.proximo_id_participante(),
                 nome=request.form["nome"],
@@ -349,7 +355,7 @@ def cadastrar_participantes():
                 cpf=request.form["cpf"],
                 papel=_papel_do_formulario(request.form),
             )
-            repo.salvar_participante(participante)
+            repo.salvar_participante(participante, senha=request.form["senha"])
             session["participante_id"] = participante.id
             flash(f"Cadastro concluído. Olá, {participante.nome}!", "success")
             return redirect(url_for("web.index"))
