@@ -22,6 +22,14 @@ class FrequenciaTest(unittest.TestCase):
 
         self.assertTrue(inscricao.validar_frequencia())
 
+    def test_cancelar_presenca_tira_o_direito_ao_certificado(self):
+        inscricao = criar_inscricao()
+        inscricao.registrar_presenca()
+
+        inscricao.cancelar_presenca()
+
+        self.assertFalse(inscricao.validar_frequencia())
+
 
 if __name__ == "__main__":
     unittest.main()
