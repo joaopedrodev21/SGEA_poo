@@ -22,7 +22,6 @@ O diagrama de classes está em `docs/uml/diagram-fixed.svg`.
 ## Estrutura de Pastas
 ```
 dominio/          # Classes do domínio (Python puro)
-tests/            # Testes unitários (unittest)
 docs/             # Documentação, proposta e planejamento
 docs/uml/         # Diagrama de classes
 app.py            # Aplicação web (Flask)
@@ -37,7 +36,6 @@ app.py            # Aplicação web (Flask)
 1. Clone o repositório
 2. Instale as dependências: `pip install -r requirements.txt`
 3. Rode a aplicação: `python app.py`
-4. Rode os testes: `python -m unittest`
 
 ### Chave secreta
 O Flask assina o cookie de sessão com a variável de ambiente `SGEA_SECRET_KEY`. Sem ela, uma chave aleatória é gerada a cada vez que o servidor inicia, e todos precisam entrar de novo depois de um reinício.
