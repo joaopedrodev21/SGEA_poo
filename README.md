@@ -39,6 +39,15 @@ app.py            # Aplicação web (Flask)
 3. Rode a aplicação: `python app.py`
 4. Rode os testes: `python -m unittest`
 
+### Chave secreta
+O Flask assina o cookie de sessão com a variável de ambiente `SGEA_SECRET_KEY`. Sem ela, uma chave aleatória é gerada a cada vez que o servidor inicia, e todos precisam entrar de novo depois de um reinício.
+
+```bash
+SGEA_SECRET_KEY=uma-chave-longa-e-aleatoria python app.py
+```
+
+Para gerar uma chave: `python -c "import secrets; print(secrets.token_hex(32))"`. Nunca coloque a chave no código nem no repositório.
+
 ## Próximos Passos
 - Implementar as classes definidas no diagrama UML
 - Desenvolver o sistema completo com menu interativo
