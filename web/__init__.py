@@ -1,6 +1,8 @@
-from flask import Flask 
+from flask import Flask
+
 
 def criar_app() -> Flask:
+    """Cria a aplicação Flask e registra as rotas do SGEA."""
     app = Flask(__name__)
     app.secret_key = "sgea-secret-key"
 

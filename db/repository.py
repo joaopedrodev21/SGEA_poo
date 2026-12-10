@@ -30,9 +30,11 @@ class RepositorioSGEA:
     """Repositório central para persistência e recuperação dos objetos de domínio."""
 
     def __init__(self, caminho_db=None):
+        """Usa o banco informado ou, sem argumento, o banco padrão do projeto."""
         self.caminho_db = caminho_db
 
     def _conectar(self):
+        """Abre uma conexão com o banco configurado."""
         return (
             obter_conexao(self.caminho_db)
             if self.caminho_db
@@ -43,6 +45,7 @@ class RepositorioSGEA:
     # EVENTO
     # =========================================================================
     def salvar_evento(self, evento: Evento) -> int:
+        """Insere o evento ou atualiza o de mesma edição; o id retornado só é confiável na inserção."""
         with self._conectar() as conn:
             cursor = conn.execute(
                 """
@@ -80,6 +83,7 @@ class RepositorioSGEA:
             )
 
     def obter_id_evento_por_edicao(self, edicao: str) -> Optional[int]:
+        """Retorna o id do evento da edição, ou None se não existir."""
         with self._conectar() as conn:
             linha = conn.execute(
                 "SELECT id FROM eventos WHERE edicao = ?", (edicao,)
@@ -181,6 +185,7 @@ class RepositorioSGEA:
     # PARTICIPANTE E PAPEIS
     # =========================================================================
     def _instanciar_papel_da_linha(self, linha) -> Optional[Papel]:
+        """Monta o papel certo a partir de uma linha da tabela papeis, ou None para um tipo desconhecido."""
         tipo = linha["tipo_papel"]
         if tipo == "Ouvinte":
             papel = Ouvinte(
@@ -283,6 +288,7 @@ class RepositorioSGEA:
     def salvar_inscricao(
         self, participante_id: int, atividade_codigo: int, presente: bool = False
     ) -> None:
+        """Salva a inscrição; se ela já existe, atualiza só a presença."""
         with self._conectar() as conn:
             conn.execute(
                 """
@@ -309,6 +315,7 @@ class RepositorioSGEA:
         autor_id: int,
         avaliador_id: Optional[int] = None,
     ) -> None:
+        """Insere o trabalho no evento (se o id já existe, atualiza status, nota, parecer e avaliador) e o vincula ao autor."""
         with self._conectar() as conn:
             conn.execute(
                 """
@@ -342,6 +349,7 @@ class RepositorioSGEA:
             )
 
     def obter_trabalho_por_id(self, trabalho_id: int) -> Optional[TrabalhoAcademico]:
+        """Busca o trabalho já com os seus autores, ou None se não existir."""
         with self._conectar() as conn:
             linha = conn.execute(
                 "SELECT * FROM trabalhos_academicos WHERE id = ?", (trabalho_id,)
@@ -382,6 +390,7 @@ class RepositorioSGEA:
     # CERTIFICADO
     # =========================================================================
     def salvar_certificado(self, certificado: Certificado) -> None:
+        """Salva o certificado na primeira emissão; se o código já existe, mantém a data original."""
         with self._conectar() as conn:
             nome_classe = certificado.__class__.__name__
             tipo = nome_classe.replace("Certificado", "")
@@ -411,6 +420,7 @@ class RepositorioSGEA:
     def obter_certificado_por_codigo(
         self, codigo_validacao: str
     ) -> Optional[Certificado]:
+        """Busca o certificado pelo código de validação, ou None se não existir."""
         with self._conectar() as conn:
             linha = conn.execute(
                 "SELECT * FROM certificados WHERE codigo_validacao = ?",

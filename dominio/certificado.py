@@ -7,33 +7,40 @@ if TYPE_CHECKING:
 
 
 class Certificado(ABC):
+    """Documento emitido a um participante, identificado por um código de validação."""
+
     def __init__(
         self, codigo_validacao: str, data_emissao: datetime, participante: "Participante"
     ):
+        """Cria o certificado e o registra no participante."""
         self.__codigo_validacao = codigo_validacao
         self.__data_emissao = data_emissao
         self.__participante = participante
         participante.adicionar_certificado(self)
 
-    # Propriedades de leitura
     @property
     def codigo_validacao(self) -> str:
+        """Código único usado para conferir o certificado."""
         return self.__codigo_validacao
 
     @property
     def data_emissao(self) -> datetime:
+        """Data e hora da emissão."""
         return self.__data_emissao
 
     @property
     def participante(self) -> "Participante":
+        """Participante que recebe o certificado."""
         return self.__participante
 
     @abstractmethod
     def gerar_texto(self) -> str:
-        pass
+        """Retorna o texto do certificado, uma informação por linha."""
 
 
 class CertificadoTrabalho(Certificado):
+    """Certificado do autor de um trabalho acadêmico aprovado."""
+
     def __init__(
         self,
         codigo_validacao: str,
@@ -41,14 +48,17 @@ class CertificadoTrabalho(Certificado):
         participante: "Participante",
         titulo_trabalho: str,
     ) -> None:
+        """Cria o certificado com o título do trabalho aprovado."""
         super().__init__(codigo_validacao, data_emissao, participante)
         self.__titulo_trabalho = titulo_trabalho
 
     @property
     def titulo_trabalho(self) -> str:
+        """Título do trabalho aprovado."""
         return self.__titulo_trabalho
 
     def gerar_texto(self) -> str:
+        """Retorna o texto do certificado de trabalho acadêmico."""
         p = self.participante
         return (
             "CERTIFICADO DE TRABALHO ACADÊMICO\n"
@@ -60,6 +70,8 @@ class CertificadoTrabalho(Certificado):
 
 
 class CertificadoParticipacao(Certificado):
+    """Certificado do ouvinte que compareceu a uma atividade."""
+
     def __init__(
         self,
         codigo_validacao: str,
@@ -67,14 +79,17 @@ class CertificadoParticipacao(Certificado):
         participante: "Participante",
         carga_horaria: int,
     ) -> None:
+        """Cria o certificado com a carga horária da atividade."""
         super().__init__(codigo_validacao, data_emissao, participante)
         self.__carga_horaria = carga_horaria
 
     @property
     def carga_horaria(self) -> int:
+        """Horas de participação certificadas."""
         return self.__carga_horaria
 
     def gerar_texto(self) -> str:
+        """Retorna o texto do certificado de participação."""
         p = self.participante
         return (
             "CERTIFICADO DE PARTICIPAÇÃO\n"
@@ -86,6 +101,8 @@ class CertificadoParticipacao(Certificado):
 
 
 class CertificadoAvaliacao(Certificado):
+    """Certificado do avaliador que concluiu a avaliação de um trabalho."""
+
     def __init__(
         self,
         codigo_validacao: str,
@@ -93,14 +110,17 @@ class CertificadoAvaliacao(Certificado):
         participante: "Participante",
         titulo_trabalho_avaliado: str,
     ) -> None:
+        """Cria o certificado com o título do trabalho avaliado."""
         super().__init__(codigo_validacao, data_emissao, participante)
         self.__titulo_trabalho_avaliado = titulo_trabalho_avaliado
 
     @property
     def titulo_trabalho_avaliado(self) -> str:
+        """Título do trabalho avaliado."""
         return self.__titulo_trabalho_avaliado
 
     def gerar_texto(self) -> str:
+        """Retorna o texto do certificado de avaliação."""
         p = self.participante
         return (
             "CERTIFICADO DE AVALIAÇÃO\n"
