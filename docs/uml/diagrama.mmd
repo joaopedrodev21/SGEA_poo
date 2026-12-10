@@ -29,8 +29,8 @@ classDiagram
     class Papel {
         <<abstract>>
         +participante() Participante
-        +obter_tipo_participacao() str
-        +emitir_certificados() List~Certificado~
+        +obter_tipo_participacao()* str
+        +emitir_certificados()* List~Certificado~
     }
 
     class Ouvinte {
@@ -75,7 +75,8 @@ classDiagram
         -vagas_totais: int
         +inscrever(ouvinte: Ouvinte) Inscricao
         +vagas_disponiveis() int
-        +verificar_elegibilidade(ouvinte: Ouvinte) bool
+        +obter_tipo()* str
+        +verificar_elegibilidade(ouvinte: Ouvinte)* bool
     }
 
     class Minicurso {
@@ -121,7 +122,7 @@ classDiagram
         <<abstract>>
         -codigo_validacao: str
         -data_emissao: datetime
-        +gerar_texto() str
+        +gerar_texto()* str
     }
 
     class CertificadoParticipacao {
@@ -166,12 +167,15 @@ classDiagram
     Atividade <|-- Minicurso
     Atividade <|-- Oficina
     Atividade <|-- Palestra
-    Ouvinte --> "0..*" Inscricao : realiza
-    Atividade --> "0..*" Inscricao : possui
+    Ouvinte "1" -- "0..*" Inscricao : realiza
+    Atividade "1" -- "0..*" Inscricao : possui
     Autor "1..*" --> "0..*" TrabalhoAcademico : escreve
     Avaliador "0..1" --> "0..*" TrabalhoAcademico : avalia
-    Organizador --> "0..*" Evento : cria
-    Participante --> "0..*" Certificado : recebe
+    Organizador ..> Evento : cria
+    Participante "1" -- "0..*" Certificado : recebe
+    Ouvinte ..> CertificadoParticipacao : instancia
+    Autor ..> CertificadoTrabalho : instancia
+    Avaliador ..> CertificadoAvaliacao : instancia
     Certificado <|-- CertificadoParticipacao
     Certificado <|-- CertificadoTrabalho
     Certificado <|-- CertificadoAvaliacao
@@ -181,4 +185,5 @@ classDiagram
 
     note for Participante "{um participante não pode ter dois papéis do mesmo tipo}"
     note for Atividade "{inscrições não podem exceder vagas_totais}<br>{no máximo uma inscrição por ouvinte}"
+    note for Organizador "{emitir_certificados() retorna lista vazia}"
     note for TrabalhoAcademico "{o avaliador não pode ser um dos autores do trabalho}"
