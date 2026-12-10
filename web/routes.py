@@ -279,16 +279,19 @@ def criar_atividade(usuario, edicao):
 @web_bp.route("/eventos/<edicao>/atividades/<int:codigo>/presenca", methods=["GET", "POST"])
 @exige_login("Organizador")
 def lista_presenca(usuario, edicao, codigo):
-    """Lista os inscritos da atividade e salva de uma vez quem compareceu e quem não."""
+    """Lista os inscritos da atividade e salva de uma vez quem compareceu; presença com certificado emitido não pode ser retirada."""
     evento = _evento_ou_404(edicao, com_atividades=True)
     atividade = _atividade_ou_404(evento, codigo)
+    codigos = {i.ouvinte.participante.id: i.ouvinte.codigo_certificado(i) for i in atividade.inscricoes}
+    emitidos = repo.certificados_emitidos(codigos.values())
+    com_certificado = {pid for pid, cod in codigos.items() if cod in emitidos}
     if request.method == "POST":
         organizador = _papel(usuario, "Organizador")
         presentes = {int(i) for i in request.form.getlist("presentes")}
         alteradas = 0
         for inscricao in atividade.inscricoes:
             participante_id = inscricao.ouvinte.participante.id
-            compareceu = participante_id in presentes
+            compareceu = participante_id in presentes or participante_id in com_certificado
             if compareceu == inscricao.presente:
                 continue
             if compareceu:
@@ -299,7 +302,9 @@ def lista_presenca(usuario, edicao, codigo):
             alteradas += 1
         flash(f"Presenças salvas ({alteradas} alteração(ões)).", "success")
         return redirect(url_for("web.lista_presenca", edicao=edicao, codigo=codigo))
-    return render_template("presenca.html", evento=evento, atividade=atividade)
+    return render_template(
+        "presenca.html", evento=evento, atividade=atividade, com_certificado=com_certificado
+    )
 
 
 @web_bp.route("/entrar", methods=["GET", "POST"])

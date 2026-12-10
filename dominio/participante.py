@@ -145,6 +145,10 @@ class Ouvinte(Papel):
         """Retorna 'Ouvinte'."""
         return "Ouvinte"
 
+    def codigo_certificado(self, inscricao: Inscricao) -> str:
+        """Código de validação do certificado de participação de uma inscrição."""
+        return f"CERT-OUV-{self._participante.id}-{inscricao.atividade.codigo}"
+
     def emitir_certificados(self):
         """Emite um certificado de participação por inscrição com presença."""
         if not self._participante:
@@ -153,9 +157,8 @@ class Ouvinte(Papel):
         novos: list[Certificado] = []
         for inscricao in self.__inscricoes:
             if inscricao.validar_frequencia():
-                cod =  f"CERT-OUV-{self._participante.id}-{inscricao.atividade.codigo}"
                 cert = CertificadoParticipacao(
-                    codigo_validacao=cod,
+                    codigo_validacao=self.codigo_certificado(inscricao),
                     data_emissao=datetime.now(),
                     participante=self._participante,
                     carga_horaria=inscricao.atividade.carga_horaria,

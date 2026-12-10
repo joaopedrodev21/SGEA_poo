@@ -645,6 +645,19 @@ class RepositorioSGEA:
             return None
         return self._certificado_da_linha(linha, participante)
 
+    def certificados_emitidos(self, codigos) -> set[str]:
+        """Retorna, entre os códigos informados, os que já têm certificado gravado."""
+        codigos = list(codigos)
+        if not codigos:
+            return set()
+        marcadores = ", ".join("?" * len(codigos))
+        with self._conectar() as conn:
+            linhas = conn.execute(
+                f"SELECT codigo_validacao FROM certificados WHERE codigo_validacao IN ({marcadores})",
+                codigos,
+            ).fetchall()
+        return {linha["codigo_validacao"] for linha in linhas}
+
     def listar_certificados(self, participante: Participante) -> List[Certificado]:
         """Retorna os certificados já emitidos ao participante, com a data da primeira emissão."""
         with self._conectar() as conn:

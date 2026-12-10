@@ -18,6 +18,7 @@
   .presenca p { margin: 0; }
   .presenca .detalhe { color: var(--tinta-suave); font-size: .9rem; }
   .presenca label { font-weight: 700; }
+  .presenca .bloqueada { color: var(--tinta-suave); }
   .presencas + .botao { margin-top: 1.5rem; }
 </style>
 {% endblock %}
@@ -25,7 +26,7 @@
 {% block conteudo %}
   <p><a href="{{ url_for('web.ver_evento', edicao=evento.edicao) }}">Voltar para {{ evento.nome }} {{ evento.edicao }}</a></p>
   <h1>Lista de presença</h1>
-  <p class="lead">{{ atividade.titulo }}, em {{ atividade.data_hora|data('%d/%m/%Y às %H:%M') }}. Marque quem compareceu e salve: a presença dá direito ao certificado de participação de {{ atividade.carga_horaria }}h.</p>
+  <p class="lead">{{ atividade.titulo }}, em {{ atividade.data_hora|data('%d/%m/%Y às %H:%M') }}. Marque quem compareceu e salve: a presença dá direito ao certificado de participação de {{ atividade.carga_horaria }}h. Depois que o certificado é emitido, a presença não pode mais ser retirada.</p>
 
   {% set inscricoes = atividade.inscricoes %}
   {% if inscricoes %}
@@ -39,10 +40,17 @@
             <p><strong>{{ pessoa.nome }}</strong></p>
             <p class="detalhe">{{ inscricao.ouvinte.instituicao }}</p>
           </div>
-          <label class="opcao">
-            <input type="checkbox" name="presentes" value="{{ pessoa.id }}" {% if inscricao.presente %}checked{% endif %}>
-            Compareceu
-          </label>
+          {% if pessoa.id in com_certificado %}
+            <label class="opcao bloqueada" title="O certificado já foi emitido, então a presença não pode ser retirada">
+              <input type="checkbox" checked disabled>
+              Certificado emitido
+            </label>
+          {% else %}
+            <label class="opcao">
+              <input type="checkbox" name="presentes" value="{{ pessoa.id }}" {% if inscricao.presente %}checked{% endif %}>
+              Compareceu
+            </label>
+          {% endif %}
         </li>
       {% endfor %}
     </ul>
