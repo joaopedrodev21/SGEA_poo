@@ -1,0 +1,184 @@
+---
+config:
+  look: neo
+  fontFamily: arial
+---
+classDiagram
+    direction TB
+
+    class Evento {
+        -nome: str
+        -edicao: str
+        -data_inicio: date
+        -data_fim: date
+        -prazo_submissao: date
+        +adicionar_atividade(atividade: Atividade) void
+        +receber_submissao(trabalho: TrabalhoAcademico) void
+        +listar_atividades_disponiveis() List~Atividade~
+    }
+
+    class Participante {
+        -id: int
+        -nome: str
+        -email: str
+        -cpf: str
+        +adicionar_papel(papel: Papel) void
+        +emitir_certificados() List~Certificado~
+    }
+
+    class Papel {
+        <<abstract>>
+        +participante() Participante
+        +obter_tipo_participacao() str
+        +emitir_certificados() List~Certificado~
+    }
+
+    class Ouvinte {
+        -instituicao: str
+        -possui_notebook: bool
+        +registrar_inscricao(inscricao: Inscricao) void
+        +obter_tipo_participacao() str
+        +emitir_certificados() List~Certificado~
+    }
+
+    class Autor {
+        -orcid: str
+        +submeter_trabalho(evento: Evento, trabalho: TrabalhoAcademico) void
+        +registrar_trabalho(trabalho: TrabalhoAcademico) void
+        +obter_tipo_participacao() str
+        +emitir_certificados() List~Certificado~
+    }
+
+    class Avaliador {
+        -area_especialidade: AreaTematica
+        -titulacao: str
+        +avaliar_trabalho(trabalho: TrabalhoAcademico, nota: float, parecer: str) void
+        +registrar_trabalho_avaliado(trabalho: TrabalhoAcademico) void
+        +obter_tipo_participacao() str
+        +emitir_certificados() List~Certificado~
+    }
+
+    class Organizador {
+        +criar_evento(nome: str, edicao: str, data_inicio: date, data_fim: date, prazo_submissao: date) Evento
+        +adicionar_atividade(evento: Evento, atividade: Atividade) void
+        +registrar_presenca(inscricao: Inscricao) void
+        +obter_tipo_participacao() str
+        +emitir_certificados() List~Certificado~
+    }
+
+    class Atividade {
+        <<abstract>>
+        -codigo: int
+        -titulo: str
+        -data_hora: datetime
+        -carga_horaria: int
+        -vagas_totais: int
+        +inscrever(ouvinte: Ouvinte) Inscricao
+        +vagas_disponiveis() int
+        +verificar_elegibilidade(ouvinte: Ouvinte) bool
+    }
+
+    class Minicurso {
+        -instrutor: str
+        -laboratorio: str
+        -exige_notebook: bool
+        +verificar_elegibilidade(ouvinte: Ouvinte) bool
+    }
+
+    class Oficina {
+        -facilitador: str
+        -material_necessario: str
+        +verificar_elegibilidade(ouvinte: Ouvinte) bool
+    }
+
+    class Palestra {
+        -palestrante: str
+        -auditorio: str
+        +verificar_elegibilidade(ouvinte: Ouvinte) bool
+    }
+
+    class Inscricao {
+        -data_inscricao: datetime
+        -presente: bool
+        +registrar_presenca() void
+        +validar_frequencia() bool
+    }
+
+    class TrabalhoAcademico {
+        -id: int
+        -titulo: str
+        -resumo: str
+        -area_tematica: AreaTematica
+        -status: StatusTrabalho
+        -nota_final: float = null
+        -parecer: str
+        +atribuir_avaliador(avaliador: Avaliador) void
+        +registrar_avaliacao(nota: float, parecer: str) void
+        +esta_aprovado() bool
+    }
+
+    class Certificado {
+        <<abstract>>
+        -codigo_validacao: str
+        -data_emissao: datetime
+        +gerar_texto() str
+    }
+
+    class CertificadoParticipacao {
+        -carga_horaria: int
+        +gerar_texto() str
+    }
+
+    class CertificadoTrabalho {
+        -titulo_trabalho: str
+        +gerar_texto() str
+    }
+
+    class CertificadoAvaliacao {
+        -titulo_trabalho_avaliado: str
+        +gerar_texto() str
+    }
+
+    class StatusTrabalho {
+        <<enumeration>>
+        SUBMETIDO
+        EM_AVALIACAO
+        APROVADO
+        REPROVADO
+    }
+
+    class AreaTematica {
+        <<enumeration>>
+        DESENVOLVIMENTO_WEB
+        INTELIGENCIA_ARTIFICIAL
+        ENGENHARIA_SOFTWARE
+        REDES_E_SEGURANCA
+        BANCO_DE_DADOS
+    }
+
+    Evento *-- "0..*" Atividade : compõe
+    Evento o-- "0..*" TrabalhoAcademico : gerencia
+    Participante *-- "1..4" Papel : exerce
+    Papel <|-- Ouvinte
+    Papel <|-- Autor
+    Papel <|-- Avaliador
+    Papel <|-- Organizador
+    Atividade <|-- Minicurso
+    Atividade <|-- Oficina
+    Atividade <|-- Palestra
+    Ouvinte --> "0..*" Inscricao : realiza
+    Atividade --> "0..*" Inscricao : possui
+    Autor "1..*" --> "0..*" TrabalhoAcademico : escreve
+    Avaliador "0..1" --> "0..*" TrabalhoAcademico : avalia
+    Organizador --> "0..*" Evento : cria
+    Participante --> "0..*" Certificado : recebe
+    Certificado <|-- CertificadoParticipacao
+    Certificado <|-- CertificadoTrabalho
+    Certificado <|-- CertificadoAvaliacao
+    TrabalhoAcademico ..> StatusTrabalho
+    TrabalhoAcademico ..> AreaTematica
+    Avaliador ..> AreaTematica
+
+    note for Participante "{um participante não pode ter dois papéis do mesmo tipo}"
+    note for Atividade "{inscrições não podem exceder vagas_totais}<br>{no máximo uma inscrição por ouvinte}"
+    note for TrabalhoAcademico "{o avaliador não pode ser um dos autores do trabalho}"
