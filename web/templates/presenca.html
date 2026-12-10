@@ -2,6 +2,26 @@
 
 {% block titulo %}Lista de presença{% endblock %}
 
+{% block estilo %}
+<style>
+  .presencas { list-style: none; padding: 0; margin: 0; max-width: 44rem; }
+
+  .presenca {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: .5rem 1.5rem;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .presenca p { margin: 0; }
+  .presenca .detalhe { color: var(--tinta-suave); font-size: .9rem; }
+  .presenca label { font-weight: 700; }
+  .presencas + .botao { margin-top: 1.5rem; }
+</style>
+{% endblock %}
+
 {% block conteudo %}
   <p><a href="{{ url_for('web.ver_evento', edicao=evento.edicao) }}">Voltar para {{ evento.nome }} {{ evento.edicao }}</a></p>
   <h1>Lista de presença</h1>

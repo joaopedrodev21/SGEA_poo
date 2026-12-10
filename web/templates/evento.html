@@ -2,6 +2,85 @@
 
 {% block titulo %}{{ evento.nome }} {{ evento.edicao }}{% endblock %}
 
+{% block estilo %}
+<style>
+  .evento {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1.5rem;
+    align-items: end;
+    border-bottom: 3px solid var(--tinta);
+    padding-bottom: 1.5rem;
+  }
+
+  .evento h1 { font-size: clamp(2.25rem, 6vw, 3.5rem); }
+
+  .evento-datas {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: .2rem 1rem;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .evento-datas dt { color: var(--tinta-suave); }
+  .evento-datas dd { margin: 0; font-weight: 700; }
+
+  .prazo { background: var(--marca-texto); padding: 0 .3em; border-radius: 3px; }
+
+  .programacao-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 2.5rem 0 1.25rem;
+  }
+
+  .programacao-topo h2 { margin: 0; }
+
+  .programacao-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+
+  .abas {
+    display: inline-flex;
+    background: var(--branco);
+    border: 1px solid var(--linha);
+    border-radius: 999px;
+    padding: 4px;
+  }
+
+  .abas a {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .4rem 1rem;
+    border-radius: 999px;
+    color: var(--tinta-suave);
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .abas a[aria-current="page"] { background: var(--tinta); color: var(--branco); }
+  .abas a:not([aria-current="page"]):hover { background: var(--papel); color: var(--tinta); }
+
+  .contagem {
+    font-size: .8rem;
+    min-width: 1.6rem;
+    text-align: center;
+    padding: 0 .4rem;
+    border-radius: 999px;
+    background: var(--papel);
+    color: var(--tinta);
+  }
+
+  .abas a[aria-current="page"] .contagem { background: var(--marca-texto); }
+
+  @media (max-width: 40rem) {
+    .evento { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
 {% block conteudo %}
   <p><a href="{{ url_for('web.index') }}">Todos os eventos</a></p>
   <section class="evento" aria-labelledby="evento-nome">

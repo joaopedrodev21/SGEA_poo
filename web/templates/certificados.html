@@ -2,6 +2,44 @@
 
 {% block titulo %}Minha participação{% endblock %}
 
+{% block estilo %}
+<style>
+  .historico, .certificados { list-style: none; padding: 0; margin: 0; max-width: 44rem; }
+
+  .historico li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: .25rem 1.5rem;
+    align-items: start;
+    padding: .9rem 0;
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .historico p { margin: 0; }
+  .historico .detalhe { color: var(--tinta-suave); font-size: .9rem; }
+
+  .parecer { grid-column: 1 / -1; color: var(--tinta-suave); font-style: italic; }
+
+  .certificados { display: grid; gap: 1rem; }
+
+  .certificado {
+    background: var(--branco);
+    border: 1px solid var(--linha);
+    border-top: 6px solid var(--tinta);
+    border-radius: var(--raio);
+    padding: 1.25rem 1.5rem;
+  }
+
+  .certificado pre {
+    font: inherit;
+    white-space: pre-wrap;
+    margin: 0 0 1rem;
+  }
+
+  .certificado pre::first-line { font-weight: 700; }
+</style>
+{% endblock %}
+
 {% block conteudo %}
   <h1>Minha participação</h1>
   <p class="lead">Seu histórico no evento e os certificados que ele dá direito.</p>

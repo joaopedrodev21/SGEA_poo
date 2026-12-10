@@ -2,6 +2,26 @@
 
 {% block titulo %}Avaliar trabalhos{% endblock %}
 
+{% block estilo %}
+<style>
+  .trabalhos { list-style: none; padding: 0; margin: 0 0 2.5rem; max-width: 44rem; }
+
+  .trabalho {
+    border-left: 4px solid var(--marca-texto);
+    background: var(--branco);
+    padding: 1rem 1.25rem;
+    margin-bottom: .75rem;
+    border-radius: 0 var(--raio) var(--raio) 0;
+  }
+
+  .trabalho h3 { margin: 0 0 .25rem; font-size: 1.125rem; }
+  .trabalho p { margin: 0; }
+  .trabalho .area { color: var(--tinta-suave); font-size: .9rem; }
+  .trabalho .autores { font-size: .9rem; margin-bottom: .5rem; }
+  .trabalho .botao { margin-top: .75rem; }
+</style>
+{% endblock %}
+
 {% block conteudo %}
   <h1>Avaliar trabalhos</h1>
   <p class="lead">Notas vão de 0 a 100. Trabalhos com nota 70 ou mais são aprovados. Autores não podem avaliar o próprio trabalho.</p>
