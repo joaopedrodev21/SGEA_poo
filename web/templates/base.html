@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}SGEA{% endblock %} · SGEA</title>
+  {% block estilo %}{% endblock %}
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-interno">
+      <a class="marca" href="{{ url_for('web.index') }}"><span>SGEA</span> Eventos acadêmicos</a>
+      <nav aria-label="Principal">
+        {% set paginas = [('web.index', 'Eventos')] %}
+        {% if 'Organizador' in papeis_usuario %}{% set paginas = paginas + [('web.criar_evento', 'Criar evento')] %}{% endif %}
+        {% if 'Autor' in papeis_usuario %}{% set paginas = paginas + [('web.submeter_trabalho', 'Submeter trabalho')] %}{% endif %}
+        {% if 'Avaliador' in papeis_usuario %}{% set paginas = paginas + [('web.avaliar_trabalho', 'Avaliar trabalhos')] %}{% endif %}
+        {% if usuario %}{% set paginas = paginas + [('web.minha_participacao', 'Minha participação')] %}{% endif %}
+        {% for rota, rotulo in paginas %}
+          <a href="{{ url_for(rota) }}" {% if request.endpoint == rota or (rota == 'web.index' and request.endpoint in ['web.ver_evento', 'web.criar_atividade', 'web.lista_presenca']) %}aria-current="page"{% endif %}>{{ rotulo }}</a>
+        {% endfor %}
+      </nav>
+      <div class="conta">
+        {% if usuario %}
+          <span><strong>{{ usuario.nome }}</strong> <span class="papel-tag">{{ papeis_usuario|join(', ') }}</span></span>
+          <form method="post" action="{{ url_for('web.sair') }}">
+            <button class="link-sair" type="submit">Sair</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('web.cadastrar_participantes') }}">Cadastre-se</a>
+          <a class="botao botao-claro" href="{{ url_for('web.login') }}">Entrar</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+      {% if mensagens %}
+        <ul class="avisos">
+          {% for categoria, mensagem in mensagens %}
+            <li class="aviso aviso-{{ categoria }}" role="{{ 'alert' if categoria == 'danger' else 'status' }}">{{ mensagem }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer class="rodape">Sistema de Gestão de Eventos Acadêmicos</footer>
+</body>
+</html>

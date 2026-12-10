@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block titulo %}Criar evento{% endblock %}
+
+{% block conteudo %}
+  <h1>Criar evento</h1>
+  <p class="lead">Depois de criar o evento, você vai para a página dele para adicionar as atividades da programação.</p>
+
+  <form class="formulario" method="post">
+    <div class="campo">
+      <label for="nome">Nome do evento</label>
+      <input id="nome" name="nome" placeholder="Ex.: Semana de Computação" value="{{ request.form.nome }}" required>
+    </div>
+    <div class="campo">
+      <label for="edicao">Edição</label>
+      <input id="edicao" name="edicao" placeholder="Ex.: 2027" value="{{ request.form.edicao }}" pattern="[A-Za-z0-9\-]+" title="Use letras, números e hífen" required>
+      <small>Cada evento precisa de uma edição diferente. Ela aparece no endereço da página do evento.</small>
+    </div>
+    <div class="campo">
+      <label for="data_inicio">Data de início</label>
+      <input id="data_inicio" name="data_inicio" type="date" value="{{ request.form.data_inicio }}" required>
+    </div>
+    <div class="campo">
+      <label for="data_fim">Data de fim</label>
+      <input id="data_fim" name="data_fim" type="date" value="{{ request.form.data_fim }}" required>
+    </div>
+    <div class="campo">
+      <label for="prazo_submissao">Prazo para submissão de trabalhos</label>
+      <input id="prazo_submissao" name="prazo_submissao" type="date" value="{{ request.form.prazo_submissao }}" required>
+      <small>Precisa ser até a data de fim do evento.</small>
+    </div>
+    <button class="botao" type="submit">Criar evento</button>
+  </form>
+
+  <script>
+    const inicio = document.getElementById("data_inicio");
+    const fim = document.getElementById("data_fim");
+    const prazo = document.getElementById("prazo_submissao");
+    const limitarDatas = () => {
+      fim.min = inicio.value;
+      prazo.max = fim.value;
+    };
+    inicio.addEventListener("change", limitarDatas);
+    fim.addEventListener("change", limitarDatas);
+    limitarDatas();
+  </script>
+{% endblock %}

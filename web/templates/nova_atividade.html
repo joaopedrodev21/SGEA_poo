@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block titulo %}Adicionar atividade{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{{ url_for('web.ver_evento', edicao=evento.edicao) }}">Voltar para {{ evento.nome }} {{ evento.edicao }}</a></p>
+  <h1>Adicionar atividade</h1>
+  <p class="lead">O evento acontece de {{ evento.data_inicio|data }} a {{ evento.data_fim|data }}.</p>
+
+  {% set tipo_atual = request.form.tipo or 'Palestra' %}
+  <form class="formulario" method="post">
+    <div class="campo">
+      <label for="tipo">Tipo de atividade</label>
+      <select id="tipo" name="tipo" data-alternar>
+        {% for t in ['Palestra', 'Oficina', 'Minicurso'] %}
+          <option value="{{ t }}" {% if t == tipo_atual %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="campo">
+      <label for="titulo">Título</label>
+      <input id="titulo" name="titulo" value="{{ request.form.titulo }}" required>
+    </div>
+    <div class="campo">
+      <label for="data_hora">Data e horário</label>
+      <input id="data_hora" name="data_hora" type="datetime-local"
+             min="{{ evento.data_inicio.isoformat() }}T00:00" max="{{ evento.data_fim.isoformat() }}T23:59"
+             value="{{ request.form.data_hora }}" required>
+    </div>
+    <div class="campo">
+      <label for="carga_horaria">Carga horária (horas)</label>
+      <input id="carga_horaria" name="carga_horaria" type="number" min="1" value="{{ request.form.carga_horaria }}" required>
+    </div>
+    <div class="campo">
+      <label for="vagas_totais">Vagas</label>
+      <input id="vagas_totais" name="vagas_totais" type="number" min="1" value="{{ request.form.vagas_totais }}" required>
+    </div>
+
+    <fieldset class="campos-condicionais" data-grupo="tipo" data-valor="Palestra">
+      <div class="campo">
+        <label for="palestrante">Palestrante</label>
+        <input id="palestrante" name="palestrante" value="{{ request.form.palestrante }}" required>
+      </div>
+      <div class="campo">
+        <label for="auditorio">Auditório</label>
+        <input id="auditorio" name="auditorio" value="{{ request.form.auditorio }}" required>
+      </div>
+    </fieldset>
+
+    <fieldset class="campos-condicionais" data-grupo="tipo" data-valor="Oficina">
+      <div class="campo">
+        <label for="facilitador">Facilitador</label>
+        <input id="facilitador" name="facilitador" value="{{ request.form.facilitador }}" required>
+      </div>
+      <div class="campo">
+        <label for="material_necessario">Material necessário</label>
+        <input id="material_necessario" name="material_necessario" value="{{ request.form.material_necessario }}" required>
+      </div>
+    </fieldset>
+
+    <fieldset class="campos-condicionais" data-grupo="tipo" data-valor="Minicurso">
+      <div class="campo">
+        <label for="instrutor">Instrutor</label>
+        <input id="instrutor" name="instrutor" value="{{ request.form.instrutor }}" required>
+      </div>
+      <div class="campo">
+        <label for="laboratorio">Laboratório</label>
+        <input id="laboratorio" name="laboratorio" value="{{ request.form.laboratorio }}" required>
+      </div>
+      <label class="opcao"><input type="checkbox" name="exige_notebook" {% if request.form.exige_notebook %}checked{% endif %}> Participantes precisam levar notebook</label>
+    </fieldset>
+
+    <button class="botao" type="submit">Adicionar atividade</button>
+  </form>
+
+  {% include "alternar_campos.html" %}
+{% endblock %}

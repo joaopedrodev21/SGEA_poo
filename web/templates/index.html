@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block titulo %}Eventos{% endblock %}
+
+{% block conteudo %}
+  <div class="eventos-topo">
+    <div>
+      <h1>Eventos acadêmicos</h1>
+      <p class="lead">Escolha um evento para ver a programação e se inscrever nas atividades.</p>
+    </div>
+    {% if 'Organizador' in papeis_usuario %}
+      <a class="botao" href="{{ url_for('web.criar_evento') }}">Criar evento</a>
+    {% endif %}
+  </div>
+
+  {% if eventos %}
+    <ul class="eventos">
+      {% for e in eventos %}
+        <li class="evento-item">
+          <div>
+            <h2><a href="{{ url_for('web.ver_evento', edicao=e.edicao) }}">{{ e.nome }} {{ e.edicao }}</a></h2>
+            <p class="periodo">{{ e.data_inicio|data }} a {{ e.data_fim|data }}
+              {% if e.data_fim < hoje %}<span class="situacao">Encerrado</span>
+              {% elif e.data_inicio <= hoje %}<span class="situacao situacao-ok">Acontecendo agora</span>{% endif %}
+            </p>
+          </div>
+          {% if e.prazo_submissao >= hoje %}
+            <p class="submissao">Submissões até <span class="prazo">{{ e.prazo_submissao|data }}</span></p>
+          {% else %}
+            <p class="submissao submissao-encerrada">Submissões encerradas</p>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="vazio">Nenhum evento cadastrado ainda.{% if 'Organizador' in papeis_usuario %} Use o botão Criar evento para começar.{% endif %}</p>
+  {% endif %}
+{% endblock %}

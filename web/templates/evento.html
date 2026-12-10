@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ evento.nome }} {{ evento.edicao }}{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{{ url_for('web.index') }}">Todos os eventos</a></p>
+  <section class="evento" aria-labelledby="evento-nome">
+    <div>
+      <h1 id="evento-nome">{{ evento.nome }} {{ evento.edicao }}</h1>
+      <p class="lead">Confira a programação e inscreva-se nas atividades.</p>
+    </div>
+    <dl class="evento-datas">
+      <dt>Início</dt><dd>{{ evento.data_inicio|data }}</dd>
+      <dt>Fim</dt><dd>{{ evento.data_fim|data }}</dd>
+      <dt>Submissões até</dt><dd><span class="prazo">{{ evento.prazo_submissao|data }}</span></dd>
+    </dl>
+  </section>
+
+  <div class="programacao-topo">
+    <h2>Programação</h2>
+    <div class="programacao-acoes">
+      <nav class="abas" aria-label="Filtrar atividades">
+        <a href="{{ url_for('web.ver_evento', edicao=evento.edicao) }}" {% if not so_com_vagas %}aria-current="page"{% endif %}>
+          Todas <span class="contagem">{{ total_atividades }}</span>
+        </a>
+        <a href="{{ url_for('web.ver_evento', edicao=evento.edicao, com_vagas=1) }}" {% if so_com_vagas %}aria-current="page"{% endif %}>
+          Com vagas <span class="contagem">{{ total_com_vagas }}</span>
+        </a>
+      </nav>
+      {% if 'Organizador' in papeis_usuario %}
+        <a class="botao" href="{{ url_for('web.criar_atividade', edicao=evento.edicao) }}">Adicionar atividade</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% include "atividades.html" %}
+{% endblock %}

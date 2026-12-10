@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block titulo %}Cadastrar participante{% endblock %}
+
+{% block conteudo %}
+  <h1>Cadastrar participante</h1>
+  <p class="lead">Ouvintes se inscrevem nas atividades, autores submetem trabalhos, avaliadores dão notas aos trabalhos e organizadores criam eventos e montam a programação. Depois do cadastro, você entra com seu e-mail e CPF.</p>
+
+  {% set papel_atual = request.form.papel or 'Ouvinte' %}
+  <form class="formulario" method="post">
+    <div class="campo">
+      <label for="nome">Nome completo</label>
+      <input id="nome" name="nome" value="{{ request.form.nome }}" autocomplete="name" required>
+    </div>
+    <div class="campo">
+      <label for="email">E-mail</label>
+      <input id="email" name="email" type="email" value="{{ request.form.email }}" autocomplete="email" required>
+    </div>
+    <div class="campo">
+      <label for="cpf">CPF</label>
+      <input id="cpf" name="cpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"
+             pattern="\d{3}\.\d{3}\.\d{3}-\d{2}" title="Digite os 11 números do CPF"
+             value="{{ request.form.cpf }}" required>
+    </div>
+    <div class="campo">
+      <label for="papel">Papel no evento</label>
+      <select id="papel" name="papel" data-alternar>
+        {% for p in papeis %}
+          <option value="{{ p }}" {% if p == papel_atual %}selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <fieldset class="campos-condicionais" data-grupo="papel" data-valor="Ouvinte">
+      <div class="campo">
+        <label for="instituicao">Instituição</label>
+        <input id="instituicao" name="instituicao" value="{{ request.form.instituicao }}" autocomplete="organization" required>
+      </div>
+      <label class="opcao"><input type="checkbox" name="possui_notebook" {% if not request.form or request.form.possui_notebook %}checked{% endif %}> Tenho notebook para levar aos minicursos</label>
+    </fieldset>
+
+    <fieldset class="campos-condicionais" data-grupo="papel" data-valor="Autor">
+      <div class="campo">
+        <label for="orcid">ORCID</label>
+        <input id="orcid" name="orcid" placeholder="0000-0000-0000-0000" value="{{ request.form.orcid }}" required>
+      </div>
+    </fieldset>
+
+    <fieldset class="campos-condicionais" data-grupo="papel" data-valor="Avaliador">
+      <div class="campo">
+        <label for="titulacao">Titulação</label>
+        <input id="titulacao" name="titulacao" placeholder="Ex.: Doutor em Computação" value="{{ request.form.titulacao }}" required>
+      </div>
+      <div class="campo">
+        <label for="area_especialidade">Área de especialidade</label>
+        <select id="area_especialidade" name="area_especialidade" required>
+          {% for a in areas %}
+            <option value="{{ a.name }}" {% if a.name == request.form.area_especialidade %}selected{% endif %}>{{ a.value }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </fieldset>
+
+    <button class="botao" type="submit">Cadastrar participante</button>
+  </form>
+
+  {% include "alternar_campos.html" %}
+  {% include "mascara_cpf.html" %}
+{% endblock %}

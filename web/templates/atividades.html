@@ -1,0 +1,55 @@
+{% if atividades %}
+  <ol class="agenda">
+    {% for atv in atividades|sort(attribute='data_hora') %}
+      {% set livres = atv.vagas_disponiveis() %}
+      <li class="atividade">
+        <p class="hora">{{ atv.data_hora|data('%H:%M') }}<small>{{ atv.data_hora|data('%d/%m') }}</small></p>
+
+        <div class="atividade-info">
+          <h3>
+            {% set tipo = atv.obter_tipo() %}
+            <span class="tipo tipo-{{ tipo|lower }}">{{ tipo }}</span>
+            {{ atv.titulo }}
+          </h3>
+          <p class="detalhes">
+            {% if tipo == 'Palestra' %}Com {{ atv.palestrante }}, no {{ atv.auditorio }}.
+            {% elif tipo == 'Oficina' %}Com {{ atv.facilitador }}. Traga: {{ atv.material_necessario }}.
+            {% else %}Com {{ atv.instrutor }}, no {{ atv.laboratorio }}.{% if atv.exige_notebook %} Notebook obrigatório.{% endif %}
+            {% endif %}
+            {{ atv.carga_horaria }}h.
+          </p>
+        </div>
+
+        {% if livres <= 0 %}
+          <span class="vagas vagas-esgotada">Esgotada</span>
+        {% else %}
+          <span class="vagas {{ 'vagas-poucas' if livres / atv.vagas_totais <= 0.2 else 'vagas-livre' }}">{{ livres }} de {{ atv.vagas_totais }} vagas</span>
+        {% endif %}
+
+        <div class="acoes">
+          {% if 'Organizador' in papeis_usuario %}
+            <a class="botao" href="{{ url_for('web.lista_presenca', edicao=evento.edicao, codigo=atv.codigo) }}">Lista de presença</a>
+          {% endif %}
+          {% if atv.codigo in inscritos %}
+            <p class="estado estado-ok">Inscrito</p>
+          {% elif livres <= 0 %}
+          {% elif ouvinte and not atv.verificar_elegibilidade(ouvinte) %}
+            <p class="estado">Exige notebook</p>
+          {% elif 'Ouvinte' in papeis_usuario %}
+            <form method="post" action="{{ url_for('web.inscrever', edicao=evento.edicao, codigo=atv.codigo) }}">
+              <button class="botao botao-claro" type="submit">Inscrever-se</button>
+            </form>
+          {% elif not usuario %}
+            <a class="botao botao-claro" href="{{ url_for('web.login') }}">Entre para se inscrever</a>
+          {% else %}
+            <p class="estado">Só ouvintes se inscrevem</p>
+          {% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ol>
+{% elif so_com_vagas %}
+  <p class="vazio">Nenhuma atividade com vagas agora. <a href="{{ url_for('web.ver_evento', edicao=evento.edicao) }}">Ver todas</a></p>
+{% else %}
+  <p class="vazio">Nenhuma atividade cadastrada para este evento ainda.{% if 'Organizador' in papeis_usuario %} Use o botão Adicionar atividade para montar a programação.{% endif %}</p>
+{% endif %}
